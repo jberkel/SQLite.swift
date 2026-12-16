@@ -47,10 +47,12 @@ class ConnectionTests: SQLiteTestCase, @unchecked Sendable {
         XCTAssertEqual(url.lastPathComponent, "SQLite.swift Tests.sqlite3")
     }
 
+    #if !os(Android)
     func test_init_with_Uri_and_Parameters() throws {
         let testDb = fixture("test", withExtension: "sqlite")
         _ = try Connection(.uri(testDb, parameters: [.cache(.shared)]))
     }
+    #endif
 
     func test_location_without_Uri_parameters() {
         let location: Connection.Location = .uri("foo")
