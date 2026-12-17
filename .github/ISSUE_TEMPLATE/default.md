@@ -1,3 +1,8 @@
+---
+name: Issue
+about: General
+---
+
 > Issues are used to track bugs and feature requests.
 > Need help or have a general question? Ask on Stack Overflow (tag sqlite.swift).
 
