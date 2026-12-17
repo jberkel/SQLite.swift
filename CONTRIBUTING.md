@@ -7,7 +7,7 @@ request](#pull-requests).
 ## Issues
 
 Issues are used to track **bugs** and **feature requests**. Need **help** or
-have a **general question**? [Ask on Stack Overflow][] (tag `sqlite.swift`).
+have a **general question**? [Use discussions].
 
 Before reporting a bug or requesting a feature, [run a few searches][Search] to
 see if a similar issue has already been opened and ensure you’re not submitting
@@ -19,8 +19,8 @@ addresses everything. If it doesn’t, continue the conversation there.
 If your searches return empty, see the [bug](#bugs) or [feature
 request](#feature-requests) guidelines below.
 
-[Ask on Stack Overflow]: https://stackoverflow.com/questions/tagged/sqlite.swift
-[Search]: https://github.com/stephencelis/SQLite.swift/search?type=Issues
+[Use discussions]: https://github.com/jberkel/SQLite.swift/discussions
+[Search]: https://github.com/jberkel/SQLite.swift/search?type=Issues
 
 
 ### Bugs
@@ -78,7 +78,7 @@ Made it through everything above and still having trouble? Sorry!
 
 [installation instructions]: Documentation/Index.md#installation
 [See Documentation]: Documentation/Index.md#sqliteswift-documentation
-[Open an issue]: https://github.com/stephencelis/SQLite.swift/issues/new
+[Open an issue]: https://github.com/jberkel/SQLite.swift/issues/new
 
 
 ### Feature Requests
@@ -104,5 +104,5 @@ While we cannot guarantee a merge to every pull request, we do read each one
 and love your input.
 
 
-[help wanted]: https://github.com/stephencelis/SQLite.swift/labels/help%20wanted
-[Submit a pull request]: https://github.com/stephencelis/SQLite.swift/fork
+[help wanted]: https://github.com/jberkel/SQLite.swift/labels/help%20wanted
+[Submit a pull request]: https://github.com/jberkel/SQLite.swift/fork

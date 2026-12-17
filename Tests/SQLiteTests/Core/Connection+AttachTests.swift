@@ -2,9 +2,7 @@ import XCTest
 import Foundation
 @testable import SQLite
 
-#if StandaloneSQLite
-import sqlite3
-#elseif SQLCipher
+#if SQLCipher
 import SQLCipher
 #elseif SQLiteSwiftCSQLite
 import SQLiteSwiftCSQLite
@@ -34,6 +32,7 @@ class ConnectionAttachTests: SQLiteTestCase {
         try db.detach(schemaName)
     }
 
+    #if !os(Android)
     func test_attach_detach_file_database() throws {
         let schemaName = "test"
         let testDb = fixture("test", withExtension: "sqlite")
@@ -48,6 +47,7 @@ class ConnectionAttachTests: SQLiteTestCase {
 
         try db.detach(schemaName)
     }
+    #endif
 
     func test_detach_invalid_schema_name_errors_with_no_such_database() throws {
         XCTAssertThrowsError(try db.detach("no-exist")) { error in

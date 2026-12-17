@@ -1,6 +1,5 @@
 //
 // SQLite.swift
-// https://github.com/stephencelis/SQLite.swift
 // Copyright © 2014-2015 Stephen Celis.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -24,9 +23,7 @@
 
 import Foundation
 import Dispatch
-#if StandaloneSQLite
-import sqlite3
-#elseif SQLCipher
+#if SQLCipher
 import SQLCipher
 #elseif SQLiteSwiftCSQLite
 import SQLiteSwiftCSQLite

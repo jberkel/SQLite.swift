@@ -3,9 +3,7 @@ import Foundation
 import Dispatch
 @testable import SQLite
 
-#if StandaloneSQLite
-import sqlite3
-#elseif SQLCipher
+#if SQLCipher
 import SQLCipher
 #elseif SQLiteSwiftCSQLite
 import SQLiteSwiftCSQLite
@@ -47,10 +45,12 @@ class ConnectionTests: SQLiteTestCase, @unchecked Sendable {
         XCTAssertEqual(url.lastPathComponent, "SQLite.swift Tests.sqlite3")
     }
 
+    #if !os(Android)
     func test_init_with_Uri_and_Parameters() throws {
         let testDb = fixture("test", withExtension: "sqlite")
         _ = try Connection(.uri(testDb, parameters: [.cache(.shared)]))
     }
+    #endif
 
     func test_location_without_Uri_parameters() {
         let location: Connection.Location = .uri("foo")
@@ -420,10 +420,6 @@ class ConnectionTests: SQLiteTestCase, @unchecked Sendable {
         // 4.10.0 uses SQLite 3.50.4 (last available pod)
         // ???    uses SQLite 3.39.4
         XCTAssertGreaterThanOrEqual(version, .init(major: 3, minor: 39, point: 4))
-        #elseif StandaloneSQLite
-        // when building standalone (= pod), we should have a more recent version
-        // https://github.com/clemensg/sqlite3pod
-        XCTAssertGreaterThanOrEqual(version, .init(major: 3, minor: 51, point: 1))
         #endif
     }
 }

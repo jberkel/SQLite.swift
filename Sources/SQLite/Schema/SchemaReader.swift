@@ -154,6 +154,7 @@ private enum SchemaTable {
     private static let name = Table("sqlite_schema", database: "main")
     private static let tempName = Table("sqlite_schema", database: "temp")
     // legacy names (< 3.33.0)
+    // swiftlint:disable inclusive_language
     private static let masterName = Table("sqlite_master")
     private static let tempMasterName = Table("sqlite_temp_master")
 

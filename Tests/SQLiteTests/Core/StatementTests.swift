@@ -1,9 +1,7 @@
 import XCTest
 @testable import SQLite
 
-#if StandaloneSQLite
-import sqlite3
-#elseif SQLCipher
+#if SQLCipher
 import SQLCipher
 #elseif SQLiteSwiftCSQLite
 import SQLiteSwiftCSQLite

@@ -3,7 +3,7 @@
 ## Limitations
 
 * Custom functions/aggregations are currently not supported and crash, caused by a bug in Swift.
-See [#1071](https://github.com/stephencelis/SQLite.swift/issues/1071).
+See [#1071](https://github.com/jberkel/SQLite.swift/issues/1071).
 
 ## Installation
 
@@ -12,7 +12,7 @@ embed SQLite:
 
   ```swift
   dependencies: [
-    .package(url: "https://github.com/stephencelis/SQLite.swift.git", 
+    .package(url: "https://github.com/jberkel/SQLite.swift.git", 
              from: "0.17.0",
              traits: ["SQLiteSwiftCSQLite"])
   ]
@@ -36,7 +36,7 @@ $ docker run --cap-add=SYS_PTRACE \
 
 ```shell
 $ apt-get update && apt-get install libsqlite3-dev
-$ git clone https://github.com/stephencelis/SQLite.swift.git
+$ git clone https://github.com/jberkel/SQLite.swift.git
 $ swift test
 $ lldb .build/x86_64-unknown-linux-gnu/debug/SQLite.swiftPackageTests.xctest
 (lldb) target create ".build/x86_64-unknown-linux-gnu/debug/SQLite.swiftPackageTests.xctest"
