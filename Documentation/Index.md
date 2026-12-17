@@ -4,10 +4,6 @@
   - [Installation](#installation)
     - [Swift Package Manager](#swift-package-manager)
         - [Using SQLite.swift with SQLCipher](#using-sqliteswift-with-sqlcipher)
-    - [Carthage](#carthage)
-    - [CocoaPods](#cocoapods)
-      - [Requiring a specific version of SQLite](#requiring-a-specific-version-of-sqlite)
-    - [Manual](#manual)
   - [Getting Started](#getting-started)
     - [Connecting to a Database](#connecting-to-a-database)
       - [Read-Write Databases](#read-write-databases)
@@ -119,7 +115,7 @@ process of downloading, compiling, and linking dependencies.
 
   ```swift
   dependencies: [
-    .package(url: "https://github.com/stephencelis/SQLite.swift.git", from: "0.17.0")
+    .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.17.0")
   ]
   ```
 
@@ -136,7 +132,7 @@ SQLite.swift for different use cases.
 
   ```swift
   dependencies: [
-    .package(url: "https://github.com/stephencelis/SQLite.swift.git", 
+    .package(url: "https://github.com/jberkel/SQLite.swift.git", 
              from: "0.17.0",
              traits: ["XXX"])
   ]
@@ -146,13 +142,12 @@ SQLite.swift for different use cases.
 |--------------------------|---------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | `SystemSQLite` (default) | Uses the system SQLite (provided by Apple)                                            | macOS 15.7.x: `3.43.2`<br/> 26: `3.50.2`,  26.5: `3.51.0`, 26.7: `3.51.0`                  |
 | `SQLiteSwiftCSQLite`     | Embeds a [SQLite repackage][] based on [swift-toolchain][]                            | `3.50.4` (2025-07-30), `3.53.2` (2026-06-03), `3.53.3` (2026-06-26), `3.53.4` (2026-07-24) |
-| `StandaloneSQLite`       | Only used by CocoaPods                                                                |                                                                                            |
 | `SQLCipher`              | Embeds [SQLCipher][] (see below)                                                      | 4.13.0: `3.51.2`                                                                           |
 | `FTS5`                   | Enables [FTS5](https://sqlite.org/fts5.html), only works with `SQLiteSwiftCSQLite`    |                                                                                            |
 | `RTree`                  | Enables [R*Tree](https://sqlite.org/rtree.html), only works with `SQLiteSwiftCSQLite` |                                                                                            |
 
 [traits]: https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/packagetraits/
-[SQLite repackage]: https://github.com/stephencelis/CSQLite/tree/SQLite.swift
+[SQLite repackage]: https://github.com/jberkel/CSQLite/tree/SQLite.swift
 [swift-toolchain]: https://github.com/swiftlang/swift-toolchain-sqlite 
 
 #### Using SQLite.swift with SQLCipher
@@ -161,7 +156,7 @@ If you want to use [SQLCipher][] with SQLite.swift you can specify the `SQLCiphe
 
 ```swift
 depdencies: [
-  .package(url: "https://github.com/stephencelis/SQLite.swift.git", from: "0.17.0", traits: ["SQLCipher"])
+  .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.17.0", traits: ["SQLCipher"])
 ]
 ```
 
@@ -184,113 +179,6 @@ try db.sqlcipher_export(.uri("encrypted.sqlite3"), key: "secret")
 
 [Swift Package Manager]: https://swift.org/package-manager
 [SQLCipher]: https://www.zetetic.net/sqlcipher/
-
-### CocoaPods
-
-⚠️ CocoaPods is no longer developed an will go into read-only
-mode end of 2026. The recommended installation method is SPM.
-
-[CocoaPods][] is a dependency manager for Cocoa projects. To install SQLite.swift with CocoaPods:
-
- 1. Make sure CocoaPods is [installed][CocoaPods Installation] (SQLite.swift
-    requires version 1.6.1 or greater).
-
-    ```sh
-    # Using the default Ruby install will require you to use sudo when
-    # installing and updating gems.
-    [sudo] gem install cocoapods
-    ```
-
- 2. Update your Podfile to include the following:
-
-    ```ruby
-    use_frameworks!
-
-    target 'YourAppTargetName' do
-        pod 'SQLite.swift', '~> 0.17.0'
-    end
-    ```
-
- 3. Run `pod install --repo-update`.
-
-
-#### Requiring a specific version of SQLite
-
-If you want to use a more recent version of SQLite than what is provided
-with the OS you can require the `standalone` subspec:
-
-```ruby
-target 'YourAppTargetName' do
-  pod 'SQLite.swift/standalone', '~> 0.17.0'
-end
-```
-
-By default this will use the most recent version of SQLite without any
-extras. If you want you can further customize this by adding another
-dependency to sqlite3 or one of its subspecs:
-
-```ruby
-target 'YourAppTargetName' do
-  pod 'SQLite.swift/standalone', '~> 0.17.0'
-  pod 'sqlite3/fts5', '= 3.15.0'  # SQLite 3.15.0 with FTS5 enabled
-end
-```
-
-See the [sqlite3 podspec][sqlite3pod] for more details.
-
-[CocoaPods]: https://cocoapods.org
-[CocoaPods Installation]: https://guides.cocoapods.org/using/getting-started.html#getting-started
-[sqlite3pod]: https://github.com/clemensg/sqlite3pod
-
-### Carthage
-
-[Carthage][] is a simple, decentralized dependency manager for Cocoa. To
-install SQLite.swift with Carthage:
-1. Make sure Carthage is [installed][Carthage Installation].
-
-2. Update your Cartfile to include the following:
-
-   ```ruby
-   github "stephencelis/SQLite.swift" ~> 0.17.0
-   ```
-
-3. Run `carthage update` and [add the appropriate framework][Carthage Usage].
-
-
-[Carthage]: https://github.com/Carthage/Carthage
-[Carthage Installation]: https://github.com/Carthage/Carthage#installing-carthage
-[Carthage Usage]: https://github.com/Carthage/Carthage#adding-frameworks-to-an-application
-
-### Manual
-
-To install SQLite.swift as an Xcode sub-project:
-
- 1. Drag the **SQLite.xcodeproj** file into your own project.
-    ([Submodule](http://git-scm.com/book/en/Git-Tools-Submodules), clone, or
-    [download](https://github.com/stephencelis/SQLite.swift/archive/master.zip)
-    the project first.)
-
-    ![Installation Screen Shot](Resources/installation@2x.png)
-
- 2. In your target’s **General** tab, click the **+** button under **Linked
-    Frameworks and Libraries**.
-
- 3. Select the appropriate **SQLite.framework** for your platform.
-
- 4. **Add**.
-
-You should now be able to `import SQLite` from any of your target’s source
-files and begin using SQLite.swift.
-
-Some additional steps are required to install the application on an actual
-device:
-
- 5. In the **General** tab, click the **+** button under **Embedded
-    Binaries**.
-
- 6. Select the appropriate **SQLite.framework** for your platform.
-
- 7. **Add**.
 
 ## Getting Started
 
@@ -388,7 +276,7 @@ let db = try Connection(path, readonly: true)
 #### In a shared group container
 
 It is not recommend to store databases in a [shared group container],
-some users have reported crashes ([#1042](https://github.com/stephencelis/SQLite.swift/issues/1042)).
+some users have reported crashes ([#1042](https://github.com/jberkel/SQLite.swift/issues/1042)).
 
 [shared group container]: https://developer.apple.com/documentation/foundation/filemanager/1412643-containerurl#
 

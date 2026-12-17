@@ -60,9 +60,6 @@ let package = Package(
               description: "Uses the system-provided SQLite (on Apple platforms)"),
         .trait(name: "SQLiteSwiftCSQLite",
                description: "Include SQLite from SQLite.swift, based on the toolchain version"),
-        // this will note compile, just included for sake of completeness
-        .trait(name: "StandaloneSQLite",
-               description: "Assumes SQLite to be already available as 'sqlite3'"),
         .trait(name: "SQLCipher",
                description: "Enables SQLCipher encryption when a key is supplied to Connection"),
         .trait(name: "FTS5",
@@ -72,7 +69,7 @@ let package = Package(
         .default(enabledTraits: defaultTraits)
     ],
     dependencies: [
-        .package(url: "https://github.com/stephencelis/CSQLite", from: "3.53.4", traits: [
+        .package(url: "https://github.com/jberkel/CSQLite", from: "3.53.4", traits: [
             .trait(name: "FTS5", condition: .when(traits: ["FTS5"])),
             .trait(name: "RTree", condition: .when(traits: ["RTree"]))
         ]),

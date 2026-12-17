@@ -6,18 +6,6 @@ if [ -n "$BUILD_SCHEME" ]; then
     else
         make test BUILD_SCHEME="$BUILD_SCHEME"
     fi
-elif [ -n "$VALIDATOR_SUBSPEC" ]; then
-    bundle install
-    case "$VALIDATOR_SUBSPEC" in
-      none)
-        bundle exec pod lib lint --no-subspecs --fail-fast --platforms=ios,macos
-        ;;
-      *)
-        bundle exec pod lib lint --subspec="${VALIDATOR_SUBSPEC}" --fail-fast --platforms=ios,macos
-        ;;
-      esac
-elif [ -n "$CARTHAGE_PLATFORM" ]; then
-    cd Tests/Carthage && make test CARTHAGE_PLATFORM="$CARTHAGE_PLATFORM"
 elif [ -n "$SPM" ]; then
     cd Tests/SPM && swift "${SPM}"
 elif [ -n "${PACKAGE_MANAGER_COMMAND}" ]; then

@@ -1,6 +1,6 @@
 # SQLite.swift
 
-![Build Status][GitHubActionBadge]  [![Swift6 compatible][Swift6Badge]][Swift6Link] [![Platform][PlatformBadge]][PlatformLink] [![CocoaPods Version][CocoaPodsVersionBadge]][CocoaPodsVersionLink] [![Carthage compatible][CartagheBadge]][CarthageLink] [![Join the chat at https://gitter.im/stephencelis/SQLite.swift][GitterBadge]][GitterLink]
+![Build Status][GitHubActionBadge]  [![Swift6 compatible][Swift6Badge]][Swift6Link]
 
 A type-safe, [Swift][]-language layer over [SQLite3][].
 
@@ -24,10 +24,6 @@ syntax _and_ intent.
    `Connection(_, journalMode: .wal)` and the `enableWAL()` / `walCheckpoint(...)`
    APIs
  - Works on [Linux](Documentation/Linux.md) (with some limitations)
- - Active support at
-   [StackOverflow](https://stackoverflow.com/questions/tagged/sqlite.swift),
-   and [Gitter Chat Room](https://gitter.im/stephencelis/SQLite.swift)
-   (_experimental_)
 
 [SQLCipher]: https://www.zetetic.net/sqlcipher/
 [Full-text search]: Documentation/Index.md#full-text-search
@@ -142,7 +138,7 @@ Swift code.
 
   ```swift
   dependencies: [
-      .package(url: "https://github.com/stephencelis/SQLite.swift.git", from: "0.17.0")
+      .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.17.0")
   ]
   ```
 
@@ -152,55 +148,23 @@ Swift code.
   $ swift build
   ```
 
-See the [Tests/SPM](https://github.com/stephencelis/SQLite.swift/tree/master/Tests/SPM) folder for a small demo project which uses SPM.
+See the [Tests/SPM](https://github.com/jberkel/SQLite.swift/tree/master/Tests/SPM) folder for a small demo project which uses SPM.
 
 [Swift Package Manager]: https://swift.org/package-manager
-
-### Manual
-
-To install SQLite.swift as an Xcode sub-project:
-
- 1. Drag the **SQLite.xcodeproj** file into your own project.
-    ([Submodule][], clone, or [download][] the project first.)
-
-    ![Installation Screen Shot](Documentation/Resources/installation@2x.png)
-
- 2. In your target’s **General** tab, click the **+** button under **Linked
-    Frameworks and Libraries**.
-
- 3. Select the appropriate **SQLite.framework** for your platform.
-
- 4. **Add**.
-
-Some additional steps are required to install the application on an actual
-device:
-
- 5. In the **General** tab, click the **+** button under **Embedded
-    Binaries**.
-
- 6. Select the appropriate **SQLite.framework** for your platform.
-
- 7. **Add**.
-
-
-[Xcode]: https://developer.apple.com/xcode/downloads/
-[Submodule]: https://git-scm.com/book/en/Git-Tools-Submodules
-[download]: https://github.com/stephencelis/SQLite.swift/archive/master.zip
 
 
 ## Communication
 
 [Read the contributing guidelines][]. The _TL;DR_ (but please; _R_):
 
- - Need **help** or have a **general question**? [Ask on Stack
-   Overflow][] (tag `sqlite.swift`).
+ - Need **help** or have a **general question**? [Use discussions][].
  - Found a **bug** or have a **feature request**? [Open an issue][].
  - Want to **contribute**? [Submit a pull request][].
 
 [Read the contributing guidelines]: ./CONTRIBUTING.md#contributing
-[Ask on Stack Overflow]: https://stackoverflow.com/questions/tagged/sqlite.swift
-[Open an issue]: https://github.com/stephencelis/SQLite.swift/issues/new
-[Submit a pull request]: https://github.com/stephencelis/SQLite.swift/fork
+[Use discussions]: https://github.com/jberkel/SQLite.swift/discussions
+[Open an issue]: https://github.com/jberkel/SQLite.swift/issues/new
+[Submit a pull request]: https://github.com/jberkel/SQLite.swift/fork
 
 
 ## Original author
@@ -230,21 +194,9 @@ Looking for something else? Try another Swift wrapper (or [FMDB][]):
 
 [Swift]: https://swift.org/
 [SQLite3]: https://www.sqlite.org
-[SQLite.swift]: https://github.com/stephencelis/SQLite.swift
+[SQLite.swift]: https://github.com/jberkel/SQLite.swift
 
-[GitHubActionBadge]: https://img.shields.io/github/actions/workflow/status/stephencelis/SQLite.swift/build.yml?branch=master
-
-[CocoaPodsVersionBadge]: https://img.shields.io/cocoapods/v/SQLite.swift.svg?style=flat
-[CocoaPodsVersionLink]: https://cocoapods.org/pods/SQLite.swift
-
-[PlatformBadge]: https://img.shields.io/cocoapods/p/SQLite.swift.svg?style=flat
-[PlatformLink]: https://cocoapods.org/pods/SQLite.swift
-
-[CartagheBadge]: https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat
-[CarthageLink]: https://github.com/Carthage/Carthage
-
-[GitterBadge]: https://badges.gitter.im/stephencelis/SQLite.swift.svg
-[GitterLink]: https://gitter.im/stephencelis/SQLite.swift
+[GitHubActionBadge]: https://img.shields.io/github/actions/workflow/status/jberkel/SQLite.swift/build.yml?branch=master
 
 [Swift6Badge]: https://img.shields.io/badge/swift-6-orange.svg?style=flat
 [Swift6Link]: https://developer.apple.com/swift/

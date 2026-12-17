@@ -3,9 +3,7 @@ import Foundation
 import Dispatch
 @testable import SQLite
 
-#if StandaloneSQLite
-import sqlite3
-#elseif SQLCipher
+#if SQLCipher
 import SQLCipher
 #elseif SQLiteSwiftCSQLite
 import SQLiteSwiftCSQLite
@@ -422,10 +420,6 @@ class ConnectionTests: SQLiteTestCase, @unchecked Sendable {
         // 4.10.0 uses SQLite 3.50.4 (last available pod)
         // ???    uses SQLite 3.39.4
         XCTAssertGreaterThanOrEqual(version, .init(major: 3, minor: 39, point: 4))
-        #elseif StandaloneSQLite
-        // when building standalone (= pod), we should have a more recent version
-        // https://github.com/clemensg/sqlite3pod
-        XCTAssertGreaterThanOrEqual(version, .init(major: 3, minor: 51, point: 1))
         #endif
     }
 }

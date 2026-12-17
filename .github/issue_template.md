@@ -5,11 +5,6 @@
 
 - Include the SQLite.swift version, commit or branch experiencing the issue.
 - Mention Xcode and OS X versions affected.
-- How do do you integrate SQLite.swift in your project?
-    - manual
-    - CocoaPods
-    - Carthage
-    - Swift Package manager
 
 ## General guidelines
 
