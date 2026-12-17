@@ -148,7 +148,7 @@ Swift code.
   $ swift build
   ```
 
-See the [Tests/SPM](https://github.com/jberkel/SQLite.swift/tree/master/Tests/SPM) folder for a small demo project which uses SPM.
+See the [Tests/SPM](https://github.com/jberkel/SQLite.swift/tree/main/Tests/SPM) folder for a small demo project which uses SPM.
 
 [Swift Package Manager]: https://swift.org/package-manager
 
@@ -196,7 +196,7 @@ Looking for something else? Try another Swift wrapper (or [FMDB][]):
 [SQLite3]: https://www.sqlite.org
 [SQLite.swift]: https://github.com/jberkel/SQLite.swift
 
-[GitHubActionBadge]: https://img.shields.io/github/actions/workflow/status/jberkel/SQLite.swift/build.yml?branch=master
+[GitHubActionBadge]: https://img.shields.io/github/actions/workflow/status/jberkel/SQLite.swift/build.yml?branch=main
 
 [Swift6Badge]: https://img.shields.io/badge/swift-6-orange.svg?style=flat
 [Swift6Link]: https://developer.apple.com/swift/

@@ -1,6 +1,6 @@
 # SQLite.swift Release checklist
 
-* [ ] Make sure current master branch has a green build
+* [ ] Make sure current main branch has a green build
 * [ ] Make sure `SQLite.playground` runs without errors
 * [ ] Make sure `CHANGELOG.md` is up-to-date
 * [ ] Add content to `Documentation/Upgrading.md` if needed
