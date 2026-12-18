@@ -164,6 +164,10 @@
 		3D118FEC308782E500B8169D /* Connection+HookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D118FEA308782DF00B8169D /* Connection+HookTests.swift */; };
 		3D118FED308782E500B8169D /* Connection+HookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D118FEA308782DF00B8169D /* Connection+HookTests.swift */; };
 		3D118FEE308782E500B8169D /* Connection+HookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D118FEA308782DF00B8169D /* Connection+HookTests.swift */; };
+		3D2A6D9C30D535F6008EE4FC /* HelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2A6D9B30D535EE008EE4FC /* HelperTests.swift */; };
+		3D2A6D9D30D535F6008EE4FC /* HelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2A6D9B30D535EE008EE4FC /* HelperTests.swift */; };
+		3D2A6D9E30D535F6008EE4FC /* HelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2A6D9B30D535EE008EE4FC /* HelperTests.swift */; };
+		3D2A6D9F30D535F6008EE4FC /* HelperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D2A6D9B30D535EE008EE4FC /* HelperTests.swift */; };
 		3D67B3E61DB2469200A4F4C6 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D67B3E51DB2469200A4F4C6 /* libsqlite3.tbd */; };
 		3D67B3E71DB246BA00A4F4C6 /* Blob.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE247AEE1C3F06E900AE3E12 /* Blob.swift */; };
 		3D67B3E81DB246BA00A4F4C6 /* Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE247AEF1C3F06E900AE3E12 /* Connection.swift */; };
@@ -422,6 +426,7 @@
 		19A17F2B5959B212A33C383F /* CustomFunctionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CustomFunctionsTests.swift; sourceTree = "<group>"; };
 		19A17FDB0B0CFB8987906FD0 /* SchemaChangerTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SchemaChangerTests.swift; sourceTree = "<group>"; };
 		3D118FEA308782DF00B8169D /* Connection+HookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Connection+HookTests.swift"; sourceTree = "<group>"; };
+		3D2A6D9B30D535EE008EE4FC /* HelperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelperTests.swift; sourceTree = "<group>"; };
 		3D3C3CCB26E5568800759140 /* SQLite.playground */ = {isa = PBXFileReference; lastKnownFileType = file.playground; path = SQLite.playground; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.swift; };
 		3D67B3E51DB2469200A4F4C6 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS3.0.sdk/usr/lib/libsqlite3.tbd; sourceTree = DEVELOPER_DIR; };
 		3DF7B78728842972005DD8CA /* Connection+Attach.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Connection+Attach.swift"; sourceTree = "<group>"; };
@@ -682,6 +687,7 @@
 		EE247AE11C3F04ED00AE3E12 /* SQLiteTests */ = {
 			isa = PBXGroup;
 			children = (
+				3D2A6D9B30D535EE008EE4FC /* HelperTests.swift */,
 				3DF7B79528846FCC005DD8CA /* Resources */,
 				EE247B161C3F127200AE3E12 /* TestHelpers.swift */,
 				EE247AE41C3F04ED00AE3E12 /* Info.plist */,
@@ -1213,6 +1219,7 @@
 				19A17ABCF0EB4808BDC5B5FF /* RowTests.swift in Sources */,
 				19A17BACF4C032513DE1F879 /* Connection+PragmaTests.swift in Sources */,
 				3D118FED308782E500B8169D /* Connection+HookTests.swift in Sources */,
+				3D2A6D9F30D535F6008EE4FC /* HelperTests.swift in Sources */,
 				19A173F25449876761347072 /* Connection+AttachTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1312,6 +1319,7 @@
 				DEB306EF2B61CF9500F9D46B /* SchemaChangerTests.swift in Sources */,
 				DEB306F02B61CF9500F9D46B /* Connection+SchemaTests.swift in Sources */,
 				DEB306F12B61CF9500F9D46B /* FTS5Tests.swift in Sources */,
+				3D2A6D9E30D535F6008EE4FC /* HelperTests.swift in Sources */,
 				DEB306F22B61CF9500F9D46B /* FTS5IntegrationTests.swift in Sources */,
 				DEB306F32B61CF9500F9D46B /* FTS4Tests.swift in Sources */,
 				DEB306F42B61CF9500F9D46B /* ExpressionTests.swift in Sources */,
@@ -1420,6 +1428,7 @@
 				19A176B3316281F004F92276 /* RowTests.swift in Sources */,
 				19A17FBAA26953EB854E790D /* Connection+PragmaTests.swift in Sources */,
 				3D118FEE308782E500B8169D /* Connection+HookTests.swift in Sources */,
+				3D2A6D9D30D535F6008EE4FC /* HelperTests.swift in Sources */,
 				19A17026DCDCDA405B09A229 /* Connection+AttachTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1504,6 +1513,7 @@
 				19A170D938343E30119EDFB3 /* RowTests.swift in Sources */,
 				19A178F9008614B8A8425635 /* Connection+PragmaTests.swift in Sources */,
 				3D118FEC308782E500B8169D /* Connection+HookTests.swift in Sources */,
+				3D2A6D9C30D535F6008EE4FC /* HelperTests.swift in Sources */,
 				19A179BCD483DEA21661FD37 /* Connection+AttachTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -43,12 +43,17 @@ extension Table {
         block(builder)
 
         let clauses: [Expressible?] = [
-            create(Table.identifier, tableName(), temporary ? .temporary : nil, ifNotExists),
-            "".wrap(builder.definitions) as Expression<Void>,
+            create(
+                Table.identifier,
+                tableName(),
+                temporary ? .temporary : nil,
+                ifNotExists
+            ),
+            builder.definitions.isEmpty ? nil : "".wrap(builder.definitions) as Expression<Void>,
             withoutRowid ? Expression<Void>(literal: "WITHOUT ROWID") : nil
         ]
 
-        return " ".join(clauses.compactMap { $0 }).asSQL()
+        return clauses.compactMap { $0 }.map { $0.asSQL() }.joined(separator: " ")
     }
 
     public func create(_ query: QueryType, temporary: Bool = false, ifNotExists: Bool = false) -> String {

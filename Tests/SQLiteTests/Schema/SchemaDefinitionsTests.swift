@@ -275,7 +275,7 @@ class TableDefinitionTests: XCTestCase {
         ], indexes: [])
 
         XCTAssertEqual(definition.toSQL(), """
-                                           CREATE TABLE foo ( \"id\" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL )
+                                           CREATE TABLE "foo" ( \"id\" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL )
                                            """)
     }
 
@@ -285,7 +285,7 @@ class TableDefinitionTests: XCTestCase {
         ], indexes: [])
 
         XCTAssertEqual(definition.toSQL(temporary: true), """
-                                                          CREATE TEMPORARY TABLE foo ( \"id\" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL )
+                                                          CREATE TEMPORARY TABLE "foo" ( \"id\" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL )
                                                           """)
     }
 
