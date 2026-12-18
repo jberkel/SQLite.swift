@@ -49,7 +49,12 @@ extension Date: Value {
     }
 
     public static func fromDatatypeValue(_ stringValue: String) -> Date {
-        dateFormatter.date(from: stringValue)!
+        if let date = dateFormatter.date(from: stringValue) {
+            return date
+        }
+        // CURRENT_TIMESTAMP and datetime() omit fractional seconds unless asked for them.
+        let timestamp = stringValue.utf8.count == 19 ? stringValue + ".000" : stringValue
+        return sqliteTimestampFormatter.date(from: timestamp)!
     }
 
     public var datatypeValue: String {
@@ -64,6 +69,14 @@ extension Date: Value {
 public let dateFormatter: DateFormatter = {
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS"
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = TimeZone(secondsFromGMT: 0)
+    return formatter
+}()
+
+private let sqliteTimestampFormatter: DateFormatter = {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.timeZone = TimeZone(secondsFromGMT: 0)
     return formatter
