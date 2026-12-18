@@ -37,4 +37,25 @@ class FoundationTests: XCTestCase {
         let string = url.datatypeValue
         XCTAssertEqual("http://foo.com", string)
     }
+
+    func testDateFromSQLiteCurrentTimestamp() throws {
+        let db = try Connection(.inMemory)
+        try db.run("CREATE TABLE events (created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)")
+        try db.run("INSERT INTO events DEFAULT VALUES")
+
+        let seconds = try XCTUnwrap(db.scalar("SELECT CAST(strftime('%s', created_at) AS INTEGER) FROM events") as? Int64)
+        let row = try XCTUnwrap(db.pluck(Table("events")))
+        let date = try row.get(SQLite.Expression<Date>("created_at"))
+        XCTAssertEqual(date, Date(timeIntervalSince1970: Double(seconds)))
+    }
+
+    func testDateFromSQLiteTimestampWithFractionalSeconds() throws {
+        let db = try Connection(.inMemory)
+        try db.run("CREATE TABLE events (created_at DATETIME NOT NULL)")
+        try db.run("INSERT INTO events VALUES ('2020-02-05 18:10:14.125')")
+
+        let row = try XCTUnwrap(db.pluck(Table("events")))
+        let date = try row.get(SQLite.Expression<Date>("created_at"))
+        XCTAssertEqual(date, Date(timeIntervalSince1970: 1_580_926_214.125))
+    }
 }
