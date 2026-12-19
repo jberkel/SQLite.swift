@@ -141,7 +141,7 @@ SQLite.swift for different use cases.
 | Trait                    | Description                                                                           | SQLite version                                                                             |
 |--------------------------|---------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | `SystemSQLite` (default) | Uses the system SQLite (provided by Apple)                                            | macOS 15.7.x: `3.43.2`<br/> 26: `3.50.2`,  26.5: `3.51.0`, 26.7: `3.51.0`                  |
-| `SQLiteSwiftCSQLite`     | Embeds a [SQLite repackage][] based on [swift-toolchain][]                            | `3.50.4` (2025-07-30), `3.53.2` (2026-06-03), `3.53.3` (2026-06-26), `3.53.4` (2026-07-24) |
+| `SQLiteSwiftCSQLite`     | Embeds a [SQLite repackage][] based on [swift-toolchain][]                            | `3.50.4` (2025-07-30), `3.53.2` (2026-06-03), `3.53.3` (2026-06-26), `3.53.4` (2026-07-24), `3.54.0` (2026-10-09) |
 | `SQLCipher`              | Embeds [SQLCipher][] (see below)                                                      | 4.13.0: `3.51.2`                                                                           |
 | `FTS5`                   | Enables [FTS5](https://sqlite.org/fts5.html), only works with `SQLiteSwiftCSQLite`    |                                                                                            |
 | `RTree`                  | Enables [R*Tree](https://sqlite.org/rtree.html), only works with `SQLiteSwiftCSQLite` |                                                                                            |
