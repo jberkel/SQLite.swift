@@ -1,5 +1,6 @@
 0.18.0 (19-12-2026), [diff][diff-0.18.0]
 ========================================
+For breaking changes, see [Upgrading.md](Documentation/Upgrading.md).
 
  * Remove CocoaPods support
  * Deprecate prepare(_ query:) -> AnySequence<Row> in favor of prepareRowIterator ([#1383][])
