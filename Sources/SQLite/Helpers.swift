@@ -54,16 +54,18 @@ let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
 
 extension String {
     func quote(_ mark: Character = "\"") -> String {
-        var quoted = ""
-        quoted.append(mark)
-        for character in self {
+        precondition(mark.unicodeScalars.count == 1)
+        let markScalar = mark.unicodeScalars[mark.unicodeScalars.startIndex]
+        var quoted = [Unicode.Scalar]()
+        quoted.append(contentsOf: mark.unicodeScalars)
+        for character in self.unicodeScalars {
             quoted.append(character)
-            if character == mark {
+            if character == markScalar {
                 quoted.append(character)
             }
         }
-        quoted.append(mark)
-        return quoted
+        quoted.append(contentsOf: mark.unicodeScalars)
+        return String(String.UnicodeScalarView(quoted))
     }
 
     func join(_ expressions: [Expressible]) -> Expressible {

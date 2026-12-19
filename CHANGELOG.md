@@ -1,9 +1,12 @@
-0.18.0
-=======================================
+0.18.0 (19-12-2026), [diff][diff-0.18.0]
+========================================
 
  * Remove CocoaPods support
- * Deprecate prepare(_ query:) -> AnySequence<Row> in favor of prepareRowIterator ([#1383][]) 
-
+ * Deprecate prepare(_ query:) -> AnySequence<Row> in favor of prepareRowIterator ([#1383][])
+ * Read SQLite-generated timestamps as Date ([#1390][])
+ * Fix randomblob/zeroblob dropping their length argument ([#1387][])
+ * Fix some quoting issues ([#1393][])
+ 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================
 For breaking changes, see [Upgrading.md](Documentation/Upgrading.md).
@@ -219,6 +222,7 @@ For breaking changes, see [Upgrading.md](Documentation/Upgrading.md).
 [diff-0.15.5]: https://github.com/jberkel/SQLite.swift/compare/0.15.4...0.15.5
 [diff-0.16.0]: https://github.com/jberkel/SQLite.swift/compare/0.15.5...0.16.0
 [diff-0.17.0]: https://github.com/jberkel/SQLite.swift/compare/0.16.0...0.17.0
+[diff-0.18.0]: https://github.com/jberkel/SQLite.swift/compare/0.17.0...0.18.0
 
 [#30]: https://github.com/jberkel/SQLite.swift/issues/30
 [#142]: https://github.com/jberkel/SQLite.swift/issues/142
@@ -323,3 +327,6 @@ For breaking changes, see [Upgrading.md](Documentation/Upgrading.md).
 [#1373]: https://github.com/jberkel/SQLite.swift/pull/1373
 [#1378]: https://github.com/jberkel/SQLite.swift/pull/1378
 [#1383]: https://github.com/jberkel/SQLite.swift/issues/1383
+[#1387]: https://github.com/jberkel/SQLite.swift/pull/1387
+[#1390]: https://github.com/jberkel/SQLite.swift/pull/1390
+[#1393]: https://github.com/jberkel/SQLite.swift/pull/1393

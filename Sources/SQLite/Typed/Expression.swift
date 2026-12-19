@@ -22,7 +22,7 @@
 // THE SOFTWARE.
 //
 
-public protocol ExpressionType: Expressible, CustomStringConvertible, Sendable { // extensions cannot have inheritance clauses
+public protocol ExpressionType: Expressible, Sendable { // extensions cannot have inheritance clauses
 
     associatedtype UnderlyingType = Void
 
@@ -45,10 +45,6 @@ extension ExpressionType {
 
     public init<U: ExpressionType>(_ expression: U) {
         self.init(expression.template, expression.bindings)
-    }
-
-    public var description: String {
-        asSQL()
     }
 }
 
@@ -78,16 +74,20 @@ extension Expressible {
     // naïve compiler for statements that can’t be bound, e.g., CREATE TABLE
     func asSQL() -> String {
         let expressed = expression
-        return expressed.template.reduce(("", 0)) { memo, character in
-            let (template, index) = memo
-
-            if character == "?" {
-                precondition(index < expressed.bindings.count, "not enough bindings for expression")
-                return (template + transcode(expressed.bindings[index]), index + 1)
-            } else {
-                return (template + String(character), index)
-            }
-        }.0
+        if expressed.bindings.isEmpty {
+            return expressed.template
+        } else {
+            let result = expressed.template.unicodeScalars.reduce(([Unicode.Scalar](), 0)) { memo, character in
+                let (template, index) = memo
+                if character == "?" {
+                    precondition(index < expressed.bindings.count, "not enough bindings for expression")
+                    return (template + transcode(expressed.bindings[index]).unicodeScalars, index + 1)
+                } else {
+                    return (template + [character], index)
+                }
+            }.0
+            return String(String.UnicodeScalarView(result))
+        }
     }
 }
 

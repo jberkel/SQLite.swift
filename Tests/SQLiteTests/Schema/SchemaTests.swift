@@ -19,6 +19,10 @@ class SchemaTests: XCTestCase {
     }
 
     func test_create_withBuilder_compilesCreateTableExpression() {
+        XCTAssertEqual("CREATE TABLE \"table\"", table.create { _ in
+            // empty
+        })
+
         XCTAssertEqual(
             "CREATE TABLE \"table\" (" +
                 "\"blob\" BLOB NOT NULL, " +
@@ -875,4 +879,12 @@ class SchemaTests: XCTestCase {
         )
     }
 
+    func test_create_with_table_placeholder() {
+        XCTAssertEqual(
+        """
+        CREATE TABLE "foo?" ("note" TEXT NOT NULL DEFAULT ('text'))
+        """, Table("foo?").create { t in
+            t.column(Expression<String>("note"), defaultValue: "text")
+        })
+    }
 }

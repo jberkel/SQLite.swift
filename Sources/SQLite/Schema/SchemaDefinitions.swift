@@ -358,7 +358,7 @@ extension TableDefinition {
             "CREATE",
             temporary ? "TEMPORARY" : nil,
             "TABLE",
-            name,
+            name.quote(),
             "(",
             columns.map { $0.toSQL() }.joined(separator: ",\n"),
             ")"
