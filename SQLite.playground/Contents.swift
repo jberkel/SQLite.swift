@@ -33,13 +33,13 @@ let lastRowid = try db.run(users.insertMany([
 ]))
 
 
-let query = try db.prepare(users)
+let query = try Array(db.prepareRowIterator(users))
 for user in query {
     print("id: \(user[id]), email: \(user[email])")
 }
 
 // re-requery just rowid of Alice
-let alice = try db.prepare(users.filter(id == rowid))
+let alice = try Array(db.prepareRowIterator(users.filter(id == rowid)))
 for user in alice {
     print("id: \(user[id]), email: \(user[email])")
 }
@@ -85,7 +85,7 @@ try db.run(emails.insert(
 ))
 
 /// run a query
-let ftsQuery = try db.prepare(emails.match("hello"))
+let ftsQuery = try Array(db.prepareRowIterator(emails.match("hello")))
 
 for row in ftsQuery {
     print(row[subject])
