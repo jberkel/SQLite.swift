@@ -115,7 +115,7 @@ process of downloading, compiling, and linking dependencies.
 
   ```swift
   dependencies: [
-    .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.17.0")
+    .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.18.0")
   ]
   ```
 
@@ -133,7 +133,7 @@ SQLite.swift for different use cases.
   ```swift
   dependencies: [
     .package(url: "https://github.com/jberkel/SQLite.swift.git", 
-             from: "0.17.0",
+             from: "0.18.0",
              traits: ["XXX"])
   ]
   ```
@@ -156,7 +156,7 @@ If you want to use [SQLCipher][] with SQLite.swift you can specify the `SQLCiphe
 
 ```swift
 depdencies: [
-  .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.17.0", traits: ["SQLCipher"])
+  .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.18.0", traits: ["SQLCipher"])
 ]
 ```
 

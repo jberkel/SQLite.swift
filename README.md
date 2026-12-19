@@ -138,7 +138,7 @@ Swift code.
 
   ```swift
   dependencies: [
-      .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.17.0")
+      .package(url: "https://github.com/jberkel/SQLite.swift.git", from: "0.18.0")
   ]
   ```
 
