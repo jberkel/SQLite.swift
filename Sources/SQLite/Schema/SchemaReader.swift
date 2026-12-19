@@ -62,7 +62,7 @@ public class SchemaReader {
         if let type {
             query = query.where(SchemaTable.typeColumn == type.rawValue)
         }
-        return try connection.prepare(query).map { row -> ObjectDefinition in
+        return try connection.prepareRowIterator(query).map { row -> ObjectDefinition in
             guard let type = ObjectDefinition.ObjectType(rawValue: row[SchemaTable.typeColumn]) else {
                 fatalError("unexpected type")
             }

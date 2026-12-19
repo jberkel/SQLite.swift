@@ -1005,6 +1005,8 @@ public struct RowIterator: FailableIterator {
 
 extension Connection {
 
+    // swiftlint:disable:next line_length
+    @available(*, deprecated, message: "Iterating this sequence crashes if SQLite returns an error partway through the results. Use prepareRowIterator(_:) with its throwing map(_:), compactMap(_:) or failableNext() instead.")
     public func prepare(_ query: QueryType) throws -> AnySequence<Row> {
         let expression = query.expression
         let statement = try prepare(expression.template, expression.bindings)

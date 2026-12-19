@@ -2,6 +2,7 @@
 =======================================
 
  * Remove CocoaPods support
+ * Deprecate prepare(_ query:) -> AnySequence<Row> in favor of prepareRowIterator ([#1383][]) 
 
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================
@@ -321,3 +322,4 @@ For breaking changes, see [Upgrading.md](Documentation/Upgrading.md).
 [#1371]: https://github.com/jberkel/SQLite.swift/pull/1371
 [#1373]: https://github.com/jberkel/SQLite.swift/pull/1373
 [#1378]: https://github.com/jberkel/SQLite.swift/pull/1378
+[#1383]: https://github.com/jberkel/SQLite.swift/issues/1383

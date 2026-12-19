@@ -14,9 +14,9 @@ class FTS5IntegrationTests: SQLiteTestCase {
                     .tokenizer(.Unicode61()))
             ))
         }
-
-        for user in try db.prepare(users) {
-            try db.run(index.insert(email <- user[email]))
+        let emails = try db.prepareRowIterator(users).map { $0[email] }
+        for userEmail in emails {
+            try db.run(index.insert(email <- userEmail))
         }
     }
 
@@ -29,8 +29,9 @@ class FTS5IntegrationTests: SQLiteTestCase {
             ))
         }
 
-        for user in try db.prepare(users) {
-            try db.run(index.insert(email <- user[email]))
+        let emails = try db.prepareRowIterator(users).map { $0[email] }
+        for userEmail in emails {
+            try db.run(index.insert(email <- userEmail))
         }
     }
 
@@ -42,20 +43,20 @@ class FTS5IntegrationTests: SQLiteTestCase {
 
     func testMatch() throws {
         try createIndex()
-        let matches = Array(try db.prepare(index.match("Paul")))
-        XCTAssertEqual(matches.map { $0[email ]}, ["Paul@example.com"])
+        let matches = try db.prepareRowIterator(index.match("Paul")).map { $0[email ]}
+        XCTAssertEqual(matches, ["Paul@example.com"])
     }
 
     func testMatchPartial() throws {
         try insertUsers("Paula")
         try createIndex()
-        let matches = Array(try db.prepare(index.match("Pa*")))
-        XCTAssertEqual(matches.map { $0[email ]}, ["Paul@example.com", "Paula@example.com"])
+        let matches = try db.prepareRowIterator(index.match("Pa*")).map { $0[email ]}
+        XCTAssertEqual(matches, ["Paul@example.com", "Paula@example.com"])
     }
 
     func testTrigramIndex() throws {
         try createTrigramIndex()
-        let matches = Array(try db.prepare(index.match("Paul")))
+        let matches = try db.prepareRowIterator(index.match("Paul")).map { $0 }
         XCTAssertEqual(1, matches.count)
     }
 
@@ -70,11 +71,11 @@ class FTS5IntegrationTests: SQLiteTestCase {
         try db.run(articles.insert(title <- "swift swift", body <- "other"))
         try db.run(articles.insert(title <- "other", body <- "swift swift"))
 
-        let titleFirst = try db.prepare(articles.match("swift").order(articles.bm25(10.0, 1.0)))
-        XCTAssertEqual(titleFirst.map { $0[title] }, ["swift swift", "other"])
+        let titleFirst = try db.prepareRowIterator(articles.match("swift").order(articles.bm25(10.0, 1.0))).map { $0[title] }
+        XCTAssertEqual(titleFirst, ["swift swift", "other"])
 
-        let bodyFirst = try db.prepare(articles.match("swift").order(articles.bm25(1.0, 10.0)))
-        XCTAssertEqual(bodyFirst.map { $0[title] }, ["other", "swift swift"])
+        let bodyFirst = try db.prepareRowIterator(articles.match("swift").order(articles.bm25(1.0, 10.0))).map { $0[title] }
+        XCTAssertEqual(bodyFirst, ["other", "swift swift"])
     }
 
     private func createOrSkip(_ createIndex: (Connection) throws -> Void) throws {

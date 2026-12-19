@@ -36,9 +36,10 @@ class SelectTests: SQLiteTestCase {
             name <- "Joey"
         ))
 
-        try db.prepare(users.select(name, email).join(usersData, on: userID == users[id])).forEach {
-            XCTAssertEqual($0[name], "Joey")
-            XCTAssertEqual($0[email], "Joey@example.com")
+        let values: [(String, String)] = try db.prepareRowIterator(users.select(name, email).join(usersData, on: userID == users[id])).map {
+            ($0[name], $0[email])
         }
+        XCTAssertEqual(values.first?.0, "Joey")
+        XCTAssertEqual(values.first?.1, "Joey@example.com")
     }
 }
