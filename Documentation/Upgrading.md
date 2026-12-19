@@ -4,6 +4,7 @@
 
 - `prepare(_ query:) -> AnySequence<Row>` is now deprecated. 
    Use `prepareRowIterator` instead.
+- `Expression` no longer implements `CustomStringConvertible`
 
 ## 0.16 → 0.17
 
