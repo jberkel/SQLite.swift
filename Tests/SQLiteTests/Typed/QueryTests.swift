@@ -532,6 +532,18 @@ class QueryTests: XCTestCase {
         assertSQL("SELECT count(*) FROM \"users\"", users.count)
     }
 
+    func test_count_withDistinct_countsDistinctRows() {
+        assertSQL("SELECT count(*) FROM (SELECT DISTINCT \"email\" FROM \"users\" WHERE \"admin\")",
+                  users.select(distinct: email).filter(admin).count)
+        assertSQL("SELECT count(*) FROM (SELECT DISTINCT \"age\", \"admin\" FROM \"users\")", users.select(distinct: [age, admin]).count)
+        assertSQL("SELECT count(*) FROM (SELECT DISTINCT * FROM \"users\")", users.select(distinct: *).count)
+    }
+
+    func test_count_withLimit_countsLimitedRows() {
+        assertSQL("SELECT count(*) FROM (SELECT * FROM \"users\" LIMIT 5)", users.limit(5).count)
+        assertSQL("SELECT count(*) FROM (SELECT * FROM \"users\" LIMIT 5 OFFSET 5)", users.limit(5, offset: 5).count)
+    }
+
     func test_scalar_returnsScalarExpression() {
         assertSQL("SELECT \"int\" FROM \"table\"", table.select(int) as ScalarQuery<Int>)
         assertSQL("SELECT \"intOptional\" FROM \"table\"", table.select(intOptional) as ScalarQuery<Int?>)

@@ -112,6 +112,28 @@ class QueryIntegrationTests: SQLiteTestCase {
         XCTAssertEqual(1, try db.scalar(users.select(id.average)))
     }
 
+    func test_count_matchesReturnedRows() throws {
+        try insertUser("alice", age: 30)
+        try insertUser("betsy", age: 30)
+        try insertUser("chris", age: 42)
+        try insertUsers("dave", "emma")
+
+        let queries: [Table] = [
+            users,
+            users.filter(age == 30),
+            users.select(distinct: age),
+            users.select(distinct: age).filter(age == 30),
+            users.select(distinct: *),
+            users.limit(2),
+            users.limit(2, offset: 4),
+            users.limit(2, offset: 5)
+        ]
+        for query in queries {
+            let rows = try db.prepareRowIterator(query).map { $0 }
+            XCTAssertEqual(rows.count, try db.scalar(query.count), query.asSQL())
+        }
+    }
+
     func test_pluck() throws {
         let rowid = try db.run(users.insert(email <- "alice@example.com"))
         XCTAssertEqual(rowid, try db.pluck(users)![id])

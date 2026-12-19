@@ -167,8 +167,25 @@ extension SchemaType {
         select(true, [column])
     }
 
+    /// Builds a scalar copy of the query that counts the rows it returns.
+    ///
+    ///     let users = Table("users")
+    ///     let email = Expression<String>("email")
+    ///
+    ///     users.count
+    ///     // SELECT count(*) FROM "users"
+    ///
+    ///     users.select(distinct: email).count
+    ///     // SELECT count(*) FROM (SELECT DISTINCT "email" FROM "users")
     public var count: ScalarQuery<Int> {
-        select(Expression.count(*))
+        // count(*) would ignore DISTINCT and LIMIT, so count the query's rows in a subquery
+        guard clauses.select.distinct || clauses.limit != nil else {
+            return select(Expression.count(*))
+        }
+        var query = ScalarQuery<Int>(clauses.from.name, database: clauses.from.database)
+        query.clauses.select = (false, [Expression<Int>.count(*)])
+        query.clauses.subquery = self
+        return query
     }
 
 }
@@ -512,7 +529,7 @@ extension QueryType {
                             clauses.select.distinct ? "SELECT DISTINCT" : "SELECT"),
            ", ".join(clauses.select.columns),
            Expression<Void>(literal: "FROM"),
-           tableName(alias: true)
+           clauses.subquery.map { "".wrap($0) as Expression<Void> } ?? tableName(alias: true)
        ])
     }
 
@@ -1288,6 +1305,8 @@ public struct QueryClauses: Sendable {
     var select = (distinct: false, columns: [Expression<Void>(literal: "*") as Expressible])
 
     var from: (name: String, alias: String?, database: String?)
+
+    var subquery: QueryType?
 
     var join = [(type: JoinType, query: QueryType, condition: Expressible)]()
 
