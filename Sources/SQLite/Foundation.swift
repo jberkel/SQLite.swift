@@ -54,7 +54,7 @@ extension Date: Value {
                 return date
             }
         }
-        assertionFailure("could not parse timestamp <\(stringValue)>")
+        fatalError("could not parse timestamp <\(stringValue)>")
     }
 
     public var datatypeValue: String {
