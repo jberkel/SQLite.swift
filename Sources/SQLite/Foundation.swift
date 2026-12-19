@@ -49,7 +49,12 @@ extension Date: Value {
     }
 
     public static func fromDatatypeValue(_ stringValue: String) -> Date {
-        dateFormatter.date(from: stringValue)!
+        for format in timestampFormatsForParsing {
+            if let date = format.date(from: stringValue) {
+                return date
+            }
+        }
+        fatalError("could not parse timestamp <\(stringValue)>")
     }
 
     public var datatypeValue: String {
@@ -61,6 +66,7 @@ extension Date: Value {
 /// A global date formatter used to serialize and deserialize `NSDate` objects.
 /// If multiple date formats are used in an application’s database(s), use a
 /// custom `Value` type per additional format.
+/// The format is ISO8601:2019 UTC
 public let dateFormatter: DateFormatter = {
     let formatter = DateFormatter()
     formatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSS"
@@ -68,6 +74,40 @@ public let dateFormatter: DateFormatter = {
     formatter.timeZone = TimeZone(secondsFromGMT: 0)
     return formatter
 }()
+
+// The format used by SQLite internally
+// The format is ISO8601:2004 (optional T indicator), UTC
+// SQLite-> select datetime();
+// ╭─────────────────────╮
+// │     datetime()      │
+// ╞═════════════════════╡
+// │ 2026-12-19 15:33:28 │
+// ╰─────────────────────╯
+private let sqliteTimestampFormatter: DateFormatter = {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = TimeZone(secondsFromGMT: 0)
+    return formatter
+}()
+
+// The format used by SQLite internally
+// The format is ISO8601:2004 (optional T indicator) with fractional seconds, UTC
+// SQLite-> select datetime('SUBSECOND');
+// ╭─────────────────────────╮
+// │  datetime('SUBSECO...   │
+// ╞═════════════════════════╡
+// │ 2026-12-19 15:34:08.870 │
+// ╰─────────────────────────╯
+private let sqliteTimestampSubsecFormatter: DateFormatter = {
+    let formatter = DateFormatter()
+    formatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.timeZone = TimeZone(secondsFromGMT: 0)
+    return formatter
+}()
+
+private let timestampFormatsForParsing = [dateFormatter, sqliteTimestampFormatter, sqliteTimestampSubsecFormatter]
 
 extension UUID: Value {
 

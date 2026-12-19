@@ -37,4 +37,29 @@ class FoundationTests: XCTestCase {
         let string = url.datatypeValue
         XCTAssertEqual("http://foo.com", string)
     }
+
+    func testDateFromString() {
+        let string = "2010-10-02T10:02:01.000"
+        let date = Date.fromDatatypeValue(string)
+        XCTAssertEqual("2010-10-02T10:02:01Z", date.ISO8601Format())
+    }
+
+    func testStringFromDate() {
+        let date = Date(timeIntervalSince1970: 0)
+        let string = date.datatypeValue
+        XCTAssertEqual("1970-01-01T00:00:00.000", string)
+    }
+
+    func testDateFromStringISO8601_2004() {
+        // ISO 8601:2000/2004 omitted the "T"
+        let string = "2010-10-02 15:09:00"
+        let date = Date.fromDatatypeValue(string)
+        XCTAssertEqual("2010-10-02T15:09:00Z", date.ISO8601Format())
+    }
+
+    func testDateFromStringISO8601_2004_fractionalSeconds() {
+        let string = "2010-10-02 15:09:00.000"
+        let date = Date.fromDatatypeValue(string)
+        XCTAssertEqual("2010-10-02T15:09:00Z", date.ISO8601Format())
+    }
 }
