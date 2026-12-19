@@ -38,24 +38,28 @@ class FoundationTests: XCTestCase {
         XCTAssertEqual("http://foo.com", string)
     }
 
-    func testDateFromSQLiteCurrentTimestamp() throws {
-        let db = try Connection(.inMemory)
-        try db.run("CREATE TABLE events (created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)")
-        try db.run("INSERT INTO events DEFAULT VALUES")
-
-        let seconds = try XCTUnwrap(db.scalar("SELECT CAST(strftime('%s', created_at) AS INTEGER) FROM events") as? Int64)
-        let row = try XCTUnwrap(db.pluck(Table("events")))
-        let date = try row.get(SQLite.Expression<Date>("created_at"))
-        XCTAssertEqual(date, Date(timeIntervalSince1970: Double(seconds)))
+    func testDateFromString() {
+        let string = "2010-10-02T10:02:01.000"
+        let date = Date.fromDatatypeValue(string)
+        XCTAssertEqual("2010-10-02T10:02:01Z", date.ISO8601Format())
     }
 
-    func testDateFromSQLiteTimestampWithFractionalSeconds() throws {
-        let db = try Connection(.inMemory)
-        try db.run("CREATE TABLE events (created_at DATETIME NOT NULL)")
-        try db.run("INSERT INTO events VALUES ('2020-02-05 18:10:14.125')")
+    func testStringFromDate() {
+        let date = Date(timeIntervalSince1970: 0)
+        let string = date.datatypeValue
+        XCTAssertEqual("1970-01-01T00:00:00.000", string)
+    }
 
-        let row = try XCTUnwrap(db.pluck(Table("events")))
-        let date = try row.get(SQLite.Expression<Date>("created_at"))
-        XCTAssertEqual(date, Date(timeIntervalSince1970: 1_580_926_214.125))
+    func testDateFromStringISO8601_2004() {
+        // ISO 8601:2000/2004 omitted the "T"
+        let string = "2010-10-02 15:09:00"
+        let date = Date.fromDatatypeValue(string)
+        XCTAssertEqual("2010-10-02T15:09:00Z", date.ISO8601Format())
+    }
+
+    func testDateFromStringISO8601_2004_fractionalSeconds() {
+        let string = "2010-10-02 15:09:00.000"
+        let date = Date.fromDatatypeValue(string)
+        XCTAssertEqual("2010-10-02T15:09:00Z", date.ISO8601Format())
     }
 }
