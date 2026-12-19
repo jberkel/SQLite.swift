@@ -22,7 +22,7 @@
 // THE SOFTWARE.
 //
 
-public protocol ExpressionType: Expressible, CustomStringConvertible, Sendable { // extensions cannot have inheritance clauses
+public protocol ExpressionType: Expressible, Sendable { // extensions cannot have inheritance clauses
 
     associatedtype UnderlyingType = Void
 
@@ -45,10 +45,6 @@ extension ExpressionType {
 
     public init<U: ExpressionType>(_ expression: U) {
         self.init(expression.template, expression.bindings)
-    }
-
-    public var description: String {
-        asSQL()
     }
 }
 

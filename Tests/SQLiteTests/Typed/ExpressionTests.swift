@@ -18,11 +18,6 @@ class ExpressionTests: XCTestCase {
         XCTAssertEqual(expression.asSQL(), "foo \u{600}'baz' bar")
     }
 
-    func test_expression_custom_string_convertible() {
-        let expression = SQLite.Expression<String>("foo ? bar", ["baz"])
-        XCTAssertEqual(expression.asSQL(), expression.description)
-    }
-
     func test_builtin_unambiguously_custom_string_convertible() {
         let integer: Int = 45
         XCTAssertEqual(integer.description, "45")
