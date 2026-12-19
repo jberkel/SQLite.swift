@@ -1,5 +1,10 @@
 # Upgrading
 
+## 0.17 → 0.18
+
+- `prepare(_ query:) -> AnySequence<Row>` is now deprecated. 
+   Use `prepareRowIterator` instead.
+
 ## 0.16 → 0.17
 
 - The Swift language version has been set to 6.

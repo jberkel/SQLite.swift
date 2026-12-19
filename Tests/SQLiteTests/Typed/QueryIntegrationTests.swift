@@ -28,8 +28,8 @@ class QueryIntegrationTests: SQLiteTestCase {
         let alice = try db.run(users.insert(email <- "alice@example.com"))
         _ = try db.run(users.insert(email <- "betsy@example.com", managerId <- alice))
 
-        for user in try db.prepare(users.join(managers, on: managers[id] == users[managerId])) {
-            _ = user[users[managerId]]
+        _ = try db.prepareRowIterator(users.join(managers, on: managers[id] == users[managerId])).map { row in
+            row[users[managerId]]
         }
     }
 
@@ -59,8 +59,8 @@ class QueryIntegrationTests: SQLiteTestCase {
         let alice = try db.run(users.insert(email <- "alice@example.com"))
         _ = try db.run(users.insert(email <- "betsy@example.com", managerId <- alice))
 
-        for user in try db.prepare(users.join(managers, on: managers[id] == users[managerId])) {
-            _ = user[users[managerId]]
+        _ = try db.prepareRowIterator(users.join(managers, on: managers[id] == users[managerId])).map { row in
+            row[users[managerId]]
         }
     }
 
@@ -84,8 +84,7 @@ class QueryIntegrationTests: SQLiteTestCase {
                                 date: Date(timeIntervalSince1970: 5000), uuid: testUUIDValue, optional: "optional", sub: value1)
         try db.run(table.insert(value))
 
-        let rows = try db.prepare(table)
-        let values: [TestCodable] = try rows.map({ try $0.decode() })
+        let values: [TestCodable] = try db.prepareRowIterator(table).map({ try $0.decode() })
         XCTAssertEqual(values.count, 1)
         XCTAssertEqual(values[0].int, 5)
         XCTAssertEqual(values[0].string, "6")
@@ -145,9 +144,8 @@ class QueryIntegrationTests: SQLiteTestCase {
         let valueWithNils = TestOptionalCodable(int: nil, string: nil, bool: nil, float: nil, double: nil, date: nil, uuid: nil)
         try db.run(table.insertMany([value1, valueWithNils]))
 
-         let rows = try db.prepare(table)
-         let values: [TestOptionalCodable] = try rows.map({ try $0.decode() })
-         XCTAssertEqual(values.count, 2)
+        let values: [TestOptionalCodable] = try db.prepareRowIterator(table).map({ try $0.decode() })
+        XCTAssertEqual(values.count, 2)
     }
 
     func test_insert_custom_encodable_type() throws {
@@ -166,14 +164,12 @@ class QueryIntegrationTests: SQLiteTestCase {
 
         let customType = TestTypeWithOptionalArray(myInt: 13, myString: "foo", myOptionalArray: [1, 2, 3])
         try db.run(table.insert(customType))
-        let rows = try db.prepare(table)
-        let values: [TestTypeWithOptionalArray] = try rows.map({ try $0.decode() })
+        let values: [TestTypeWithOptionalArray] = try db.prepareRowIterator(table).map({ try $0.decode() })
         XCTAssertEqual(values.count, 1, "return one optional custom type")
 
         let customTypeWithNil = TestTypeWithOptionalArray(myInt: 123, myString: "String", myOptionalArray: nil)
         try db.run(table.insert(customTypeWithNil))
-        let rowsNil = try db.prepare(table)
-        let valuesNil: [TestTypeWithOptionalArray] = try rowsNil.map({ try $0.decode() })
+        let valuesNil: [TestTypeWithOptionalArray] = try db.prepareRowIterator(table).map({ try $0.decode() })
         XCTAssertEqual(valuesNil.count, 2, "return two custom objects, including one that contains a nil optional")
     }
 
@@ -211,7 +207,7 @@ class QueryIntegrationTests: SQLiteTestCase {
         let query1 = users.filter(email == "alice@example.com")
         let query2 = users.filter(email == "sally@example.com")
 
-        let actualIDs = try db.prepare(query1.union(query2)).map { $0[id] }
+        let actualIDs = try db.prepareRowIterator(query1.union(query2)).map { $0[id] }
         XCTAssertEqual(expectedIDs, actualIDs)
 
         let query3 = users.select(users[*], SQLite.Expression<Int>(literal: "1 AS weight")).filter(email == "sally@example.com")
@@ -224,7 +220,7 @@ class QueryIntegrationTests: SQLiteTestCase {
         SELECT "users".*, 2 AS weight FROM "users" WHERE ("email" = 'alice@example.com') ORDER BY weight
         """)
 
-        let orderedIDs = try db.prepare(query3.union(query4).order(SQLite.Expression<Int>(literal: "weight"), email)).map { $0[id] }
+        let orderedIDs = try db.prepareRowIterator(query3.union(query4).order(SQLite.Expression<Int>(literal: "weight"), email)).map { $0[id] }
         XCTAssertEqual(Array(expectedIDs.reversed()), orderedIDs)
     }
 
@@ -270,7 +266,7 @@ class QueryIntegrationTests: SQLiteTestCase {
     // https://github.com/stephencelis/SQLite.swift/issues/285
     func test_order_by_random() throws {
         try insertUsers(["a", "b", "c'"])
-        let result = Array(try db.prepare(users.select(email).order(SQLite.Expression<Int>.random()).limit(1)))
+        let result = try db.prepareRowIterator(users.select(email).order(SQLite.Expression<Int>.random()).limit(1)).map { row in row }
         XCTAssertEqual(1, result.count)
     }
 
@@ -329,17 +325,17 @@ class QueryIntegrationTests: SQLiteTestCase {
 
         // WITH intermediate AS ( SELECT ... ) SELECT * FROM intermediate
         let intermediate = Table("intermediate")
-        let rows = try db.prepare(
+        let rows = try db.prepareRowIterator(
             intermediate
                 .with(intermediate,
                       as: users
                         .select([id, users[email], name])
                         .join(names, on: names[email] == users[email])
                         .where(users[email] == "alice@example.com")
-                     ))
+                     )).map { $0 }
 
         // There should be at least one row in the result.
-        let row = try XCTUnwrap(rows.makeIterator().next())
+        let row = try XCTUnwrap(rows.first)
 
         // Verify the column names
         XCTAssertEqual(row.columnNames.count, 3)
@@ -357,8 +353,9 @@ class QueryIntegrationTests: SQLiteTestCase {
         try insertUser("Billy")
 
         let bucket = ntile(1, id.asc)
-        try db.prepare(users.select(id, bucket)).forEach {
-            XCTAssertEqual($0[bucket], 1) // only 1 window
+        let buckets = try db.prepareRowIterator(users.select(id, bucket)).map({ $0[bucket] })
+        for bucket in buckets {
+            XCTAssertEqual(bucket, 1) // only 1 window
         }
     }
 
@@ -371,7 +368,7 @@ class QueryIntegrationTests: SQLiteTestCase {
         try insertUser("Billy")
 
         let cumeDist = cumeDist(email)
-        let results = try db.prepare(users.select(id, cumeDist)).map {
+        let results = try db.prepareRowIterator(users.select(id, cumeDist)).map {
             $0[cumeDist]
         }
         XCTAssertEqual([0.25, 0.5, 0.75, 1], results)
@@ -387,9 +384,13 @@ class QueryIntegrationTests: SQLiteTestCase {
 
         let rowNumber = rowNumber(email.asc)
         var expectedRowNum = 1
-        try db.prepare(users.select(id, rowNumber)).forEach {
+
+        let rowNumbers = try db.prepareRowIterator(users.select(id, rowNumber)).map {
             // should retrieve row numbers in order of INSERT above
-            XCTAssertEqual($0[rowNumber], expectedRowNum)
+            $0[rowNumber]
+        }
+        for rowNumber in rowNumbers {
+            XCTAssertEqual(rowNumber, expectedRowNum)
             expectedRowNum += 1
         }
     }
@@ -403,19 +404,19 @@ class QueryIntegrationTests: SQLiteTestCase {
         try insertUser("Timmy")
 
         let percentRank = percentRank(email)
-        let actualPercentRank: [Int] = try db.prepare(users.select(id, percentRank)).map {
+        let actualPercentRank: [Int] = try db.prepareRowIterator(users.select(id, percentRank)).map {
             Int($0[percentRank] * 100)
         }
         XCTAssertEqual([0, 33, 66, 100], actualPercentRank)
 
         let rank = rank(email)
-        let actualRank: [Int] = try db.prepare(users.select(id, rank)).map {
+        let actualRank: [Int] = try db.prepareRowIterator(users.select(id, rank)).map {
             $0[rank]
         }
         XCTAssertEqual([1, 2, 3, 4], actualRank)
 
         let denseRank = denseRank(email)
-        let actualDenseRank: [Int] = try db.prepare(users.select(id, denseRank)).map {
+        let actualDenseRank: [Int] = try db.prepareRowIterator(users.select(id, denseRank)).map {
             $0[denseRank]
         }
         XCTAssertEqual([1, 2, 3, 4], actualDenseRank)
@@ -430,9 +431,10 @@ class QueryIntegrationTests: SQLiteTestCase {
         try insertUser("Timmy")
 
         let firstValue = email.firstValue(email.desc)
-        try db.prepare(users.select(id, firstValue)).forEach {
-            XCTAssertEqual($0[firstValue], "Timmy@example.com") // should grab last email alphabetically
+        let values = try db.prepareRowIterator(users.select(id, firstValue)).map {
+            $0[firstValue]
         }
+        XCTAssertEqual(values, Array(repeating: "Timmy@example.com", count: 4)) // should grab last email alphabetically
 
         let lastValue = email.lastValue(email.asc)
         var row = try db.pluck(users.select(id, lastValue))!
