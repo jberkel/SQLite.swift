@@ -6,6 +6,7 @@
  * Read SQLite-generated timestamps as Date ([#1390][])
  * Fix randomblob/zeroblob dropping their length argument ([#1387][])
  * Fix some quoting issues ([#1393][])
+ * Update embedded SQLite to 3.54.0
  
 0.17.0 (20-10-2026), [diff][diff-0.17.0]
 ========================================

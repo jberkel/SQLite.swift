@@ -98,6 +98,7 @@ Ready to submit a fix or a feature? [Submit a pull request][]! And _please_:
   - Write new tests for new functionality.
   - Update documentation comments where applicable.
   - Maintain the existing style.
+  - Mention if AI was used.
   - Don’t forget to have fun.
 
 While we cannot guarantee a merge to every pull request, we do read each one

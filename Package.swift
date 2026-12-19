@@ -69,7 +69,7 @@ let package = Package(
         .default(enabledTraits: defaultTraits)
     ],
     dependencies: [
-        .package(url: "https://github.com/jberkel/CSQLite", from: "3.53.4", traits: [
+        .package(url: "https://github.com/jberkel/CSQLite", from: "3.54.0", traits: [
             .trait(name: "FTS5", condition: .when(traits: ["FTS5"])),
             .trait(name: "RTree", condition: .when(traits: ["RTree"]))
         ]),

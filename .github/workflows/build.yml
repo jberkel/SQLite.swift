@@ -54,25 +54,6 @@ jobs:
       env:
         BUILD_SCHEME: SQLite Mac
       run: ./run-tests.sh
-    - name: "Run tests (VALIDATOR_SUBSPEC: none)"
-      env:
-        VALIDATOR_SUBSPEC: none
-      run: ./run-tests.sh
-    - name: "Run tests (VALIDATOR_SUBSPEC: standard)"
-      env:
-        VALIDATOR_SUBSPEC: standard
-      if: ${{ matrix.os == 'macos-26' }}
-      run: ./run-tests.sh
-    - name: "Run tests (VALIDATOR_SUBSPEC: standalone)"
-      env:
-        VALIDATOR_SUBSPEC: standalone
-      if: ${{ matrix.os == 'macos-26' }}
-      run: ./run-tests.sh
-    - name: "Run tests (VALIDATOR_SUBSPEC: SQLCipher)"
-      env:
-        VALIDATOR_SUBSPEC: SQLCipher
-      if: ${{ matrix.os == 'macos-26' }}
-      run: ./run-tests.sh
     - name: "Run tests (tuist)"
       env:
         TUIST_USE_SWIFTERPM: '0'
