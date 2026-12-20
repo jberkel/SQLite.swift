@@ -26,6 +26,8 @@ identifier_name:
     - fn
     - a
     - b
+    - c
+    - d
     - q
     - SQLITE_TRANSIENT
 
