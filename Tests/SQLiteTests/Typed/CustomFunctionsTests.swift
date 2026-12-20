@@ -142,11 +142,11 @@ class CustomFunctionWithTwoArgsTests: SQLiteTestCase {
 class CustomFunctionWithMoreArgsTests: SQLiteTestCase {
     func testThreeAndFourArgumentsKeepTheirOrder() throws {
         typealias Integer = SQLite.Expression<Int>
-        let three: (Integer, Integer, Integer) -> Integer = try db.createFunction("digits", deterministic: true) { a, b, last in
-            100 * a + 10 * b + last
+        let three: (Integer, Integer, Integer) -> Integer = try db.createFunction("digits", deterministic: true) { a, b, c in
+            100 * a + 10 * b + c
         }
-        let four: (Integer, Integer, Integer, Integer) -> Integer = try db.createFunction("digits") { a, b, third, last in
-            1000 * a + 100 * b + 10 * third + last
+        let four: (Integer, Integer, Integer, Integer) -> Integer = try db.createFunction("digits") { a, b, c, d in
+            1000 * a + 100 * b + 10 * c + d
         }
 
         let first = three(Integer(value: 1), Integer(value: 2), Integer(value: 3))
