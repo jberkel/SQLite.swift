@@ -275,6 +275,34 @@ class ConnectionTests: SQLiteTestCase, @unchecked Sendable {
         assertSQL("COMMIT TRANSACTION", 0)
     }
 
+    func test_transaction_preservesErrorAfterAutomaticRollback() throws {
+        XCTAssertThrowsError(try db.transaction {
+            try db.run("INSERT INTO users (email) VALUES (?)", "alice@example.com")
+            try db.run("INSERT OR ROLLBACK INTO users (email) VALUES (?)", "alice@example.com")
+        }) { error in
+            guard case let Result.error(message, code) = error else {
+                return XCTFail("unexpected error: \(error)")
+            }
+            XCTAssertEqual(SQLITE_CONSTRAINT, code, message)
+        }
+        XCTAssertEqual(0, try db.scalar(users.count))
+    }
+
+    func test_savepoint_preservesErrorAfterAutomaticRollback() throws {
+        XCTAssertThrowsError(try db.transaction {
+            try db.run("INSERT INTO users (email) VALUES (?)", "alice@example.com")
+            try db.savepoint("inner") {
+                try db.run("INSERT OR ROLLBACK INTO users (email) VALUES (?)", "alice@example.com")
+            }
+        }) { error in
+            guard case let Result.error(message, code) = error else {
+                return XCTFail("unexpected error: \(error)")
+            }
+            XCTAssertEqual(SQLITE_CONSTRAINT, code, message)
+        }
+        XCTAssertEqual(0, try db.scalar(users.count))
+    }
+
     func test_savepoint_beginsAndCommitsSavepoints() throws {
         try db.savepoint("1") {
             try db.savepoint("2") {
