@@ -740,6 +740,8 @@ extension Connection {
                 try block()
                 try self.run(commit)
             } catch {
+                // SQLite may have already rolled back the transaction.
+                guard sqlite3_get_autocommit(self.handle) == 0 else { throw error }
                 try self.run(rollback)
                 if let cleanup {
                     try self.run(cleanup)
