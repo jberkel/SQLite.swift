@@ -144,7 +144,7 @@ public extension Connection {
         let fn = try createFunction(function, 3, deterministic) { args in
             block(value(args[0]), value(args[1]), value(args[2]))
         }
-        return { a, b, third in fn([a, b, third]) }
+        return { a, b, c in fn([a, b, c]) }
     }
 
     /// Creates a typed SQL function with three non-optional arguments and an optional result.
@@ -154,7 +154,7 @@ public extension Connection {
         let fn = try createFunction(function, 3, deterministic) { args in
             block(value(args[0]), value(args[1]), value(args[2]))
         }
-        return { a, b, third in fn([a, b, third]) }
+        return { a, b, c in fn([a, b, c]) }
     }
 
     // MARK: -
@@ -166,7 +166,7 @@ public extension Connection {
         let fn = try createFunction(function, 4, deterministic) { args in
             block(value(args[0]), value(args[1]), value(args[2]), value(args[3]))
         }
-        return { a, b, third, fourth in fn([a, b, third, fourth]) }
+        return { a, b, c, d in fn([a, b, c, d]) }
     }
 
     /// Creates a typed SQL function with four non-optional arguments and an optional result.
@@ -176,7 +176,7 @@ public extension Connection {
         let fn = try createFunction(function, 4, deterministic) { args in
             block(value(args[0]), value(args[1]), value(args[2]), value(args[3]))
         }
-        return { a, b, third, fourth in fn([a, b, third, fourth]) }
+        return { a, b, c, d in fn([a, b, c, d]) }
     }
 
     // MARK: -
