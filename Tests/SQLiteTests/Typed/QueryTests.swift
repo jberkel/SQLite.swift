@@ -533,16 +533,17 @@ class QueryTests: XCTestCase {
     }
 
     func test_count_withDistinct_countsDistinctRows() {
-        assertSQL("WITH \"subquery\" AS (SELECT DISTINCT \"email\" FROM \"users\" WHERE \"admin\") SELECT count(*) FROM \"subquery\"",
+        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT \"email\" FROM \"users\" WHERE \"admin\") SELECT count(*) FROM \"__subquery__\"",
                   users.select(distinct: email).filter(admin).count)
-        assertSQL("WITH \"subquery\" AS (SELECT DISTINCT \"age\", \"admin\" FROM \"users\") SELECT count(*) FROM \"subquery\"",
+        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT \"age\", \"admin\" FROM \"users\") SELECT count(*) FROM \"__subquery__\"",
                   users.select(distinct: [age, admin]).count)
-        assertSQL("WITH \"subquery\" AS (SELECT DISTINCT * FROM \"users\") SELECT count(*) FROM \"subquery\"", users.select(distinct: *).count)
+        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT * FROM \"users\") SELECT count(*) FROM \"__subquery__\"",
+                  users.select(distinct: *).count)
     }
 
     func test_count_withLimit_countsLimitedRows() {
-        assertSQL("WITH \"subquery\" AS (SELECT * FROM \"users\" LIMIT 5) SELECT count(*) FROM \"subquery\"", users.limit(5).count)
-        assertSQL("WITH \"subquery\" AS (SELECT * FROM \"users\" LIMIT 5 OFFSET 5) SELECT count(*) FROM \"subquery\"",
+        assertSQL("WITH \"__subquery__\" AS (SELECT * FROM \"users\" LIMIT 5) SELECT count(*) FROM \"__subquery__\"", users.limit(5).count)
+        assertSQL("WITH \"__subquery__\" AS (SELECT * FROM \"users\" LIMIT 5 OFFSET 5) SELECT count(*) FROM \"__subquery__\"",
                   users.limit(5, offset: 5).count)
     }
 
