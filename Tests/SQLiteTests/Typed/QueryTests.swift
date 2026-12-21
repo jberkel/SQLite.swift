@@ -532,6 +532,21 @@ class QueryTests: XCTestCase {
         assertSQL("SELECT count(*) FROM \"users\"", users.count)
     }
 
+    func test_count_withDistinct_countsDistinctRows() {
+        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT \"email\" FROM \"users\" WHERE \"admin\") SELECT count(*) FROM \"__subquery__\"",
+                  users.select(distinct: email).filter(admin).count)
+        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT \"age\", \"admin\" FROM \"users\") SELECT count(*) FROM \"__subquery__\"",
+                  users.select(distinct: [age, admin]).count)
+        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT * FROM \"users\") SELECT count(*) FROM \"__subquery__\"",
+                  users.select(distinct: *).count)
+    }
+
+    func test_count_withLimit_countsLimitedRows() {
+        assertSQL("WITH \"__subquery__\" AS (SELECT * FROM \"users\" LIMIT 5) SELECT count(*) FROM \"__subquery__\"", users.limit(5).count)
+        assertSQL("WITH \"__subquery__\" AS (SELECT * FROM \"users\" LIMIT 5 OFFSET 5) SELECT count(*) FROM \"__subquery__\"",
+                  users.limit(5, offset: 5).count)
+    }
+
     func test_scalar_returnsScalarExpression() {
         assertSQL("SELECT \"int\" FROM \"table\"", table.select(int) as ScalarQuery<Int>)
         assertSQL("SELECT \"intOptional\" FROM \"table\"", table.select(intOptional) as ScalarQuery<Int?>)

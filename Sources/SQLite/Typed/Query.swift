@@ -167,8 +167,23 @@ extension SchemaType {
         select(true, [column])
     }
 
+    /// Builds a scalar copy of the query that counts the rows it returns.
+    ///
+    ///     let users = Table("users")
+    ///     let email = Expression<String>("email")
+    ///
+    ///     users.count
+    ///     // SELECT count(*) FROM "users"
+    ///
+    ///     users.select(distinct: email).count
+    ///     // WITH "__subquery__" AS (SELECT DISTINCT "email" FROM "users") SELECT count(*) FROM "__subquery__"
     public var count: ScalarQuery<Int> {
-        select(Expression.count(*))
+        // count(*) would ignore DISTINCT and LIMIT, so count the query's rows in a subquery
+        guard clauses.select.distinct || clauses.limit != nil else {
+            return select(Expression.count(*))
+        }
+        let subquery = Table("__subquery__")
+        return subquery.with(subquery, as: self).count
     }
 
 }
