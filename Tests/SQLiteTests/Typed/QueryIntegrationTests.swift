@@ -170,6 +170,26 @@ class QueryIntegrationTests: SQLiteTestCase {
         XCTAssertEqual(values.count, 2)
     }
 
+    func test_insert_many_encodables_same_count_different_fields() throws {
+        let table = Table("codable")
+        try db.run(table.create { builder in
+            builder.column(SQLite.Expression<Int?>("int"))
+            builder.column(SQLite.Expression<String?>("string"))
+            builder.column(SQLite.Expression<Bool?>("bool"))
+            builder.column(SQLite.Expression<Double?>("float"))
+            builder.column(SQLite.Expression<Double?>("double"))
+            builder.column(SQLite.Expression<Date?>("date"))
+            builder.column(SQLite.Expression<UUID?>("uuid"))
+        })
+
+        let value1 = TestOptionalCodable(int: 5, string: nil, bool: nil, float: nil, double: nil, date: nil, uuid: nil)
+        let value2 = TestOptionalCodable(int: nil, string: "hello", bool: nil, float: nil, double: nil, date: nil, uuid: nil)
+        try db.run(table.insertMany([value1, value2]))
+
+        let values: [TestOptionalCodable] = try db.prepareRowIterator(table).map({ try $0.decode() })
+        XCTAssertEqual(values, [value1, value2])
+    }
+
     func test_insert_custom_encodable_type() throws {
         struct TestTypeWithOptionalArray: Codable {
             var myInt: Int

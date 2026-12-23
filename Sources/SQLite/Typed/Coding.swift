@@ -91,8 +91,8 @@ extension QueryType {
             try encodable.encode(to: encoder)
             return encoder.setters + otherSetters
         }
-        // requires the same number of setters per encodable
-        guard Set(combinedSettersWithoutNils.map(\.count)).count == 1 else {
+        // requires the same columns in the same order per encodable
+        guard Set(combinedSettersWithoutNils.map { $0.map { $0.column.asSQL() } }).count <= 1 else {
             // asymmetric sets of value insertions (some nil, some not), requires NULL value to satisfy INSERT query
             let combinedSymmetricSetters = try encodables.map { encodable -> [Setter] in
                 let encoder = SQLiteEncoder(userInfo: userInfo, forcingNilValueSetters: true)
