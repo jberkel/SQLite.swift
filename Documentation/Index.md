@@ -757,7 +757,7 @@ try db.transaction {
 
 [Query structures](#queries) are `SELECT` statements waiting to happen. They
 execute via [iteration](#iterating-and-accessing-values) and [other means
-](#plucking-values) of sequence access.
+](#plucking-rows) of sequence access.
 
 
 ### Iterating and Accessing Values
@@ -1793,7 +1793,7 @@ There are a few restrictions on using Codable types:
 
 ## Other Operators
 
-In addition to [filter operators](#filtering-infix-operators), SQLite.swift
+In addition to [filter operators](#infix-filter-operators), SQLite.swift
 defines a number of operators that can modify expression values with
 arithmetic, bitwise operations, and concatenation.
 
