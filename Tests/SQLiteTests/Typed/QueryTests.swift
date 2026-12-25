@@ -634,6 +634,51 @@ class QueryTests: XCTestCase {
                   users.limit(5, offset: 5).count)
     }
 
+    func test_count_withUnion_countsUnionRows() {
+        let alice = users.filter(email == "alice@example.com")
+        let betsy = users.filter(email == "betsy@example.com")
+        let chris = users.filter(email == "chris@example.com")
+
+        assertSQL(
+            """
+            WITH "__subquery__" AS (SELECT * FROM "users" WHERE ("email" = 'alice@example.com')
+             UNION SELECT * FROM "users" WHERE ("email" = 'betsy@example.com')) SELECT count(*) FROM "__subquery__"
+            """.replacingOccurrences(of: "\n", with: ""),
+            alice.union(betsy).count
+        )
+        assertSQL(
+            """
+            WITH "__subquery__" AS (SELECT * FROM "users" WHERE ("email" = 'alice@example.com')
+             UNION ALL SELECT * FROM "users" WHERE ("email" = 'betsy@example.com')) SELECT count(*) FROM "__subquery__"
+            """.replacingOccurrences(of: "\n", with: ""),
+            alice.union(all: true, betsy).count
+        )
+        assertSQL(
+            """
+            WITH "__subquery__" AS (SELECT * FROM "users" WHERE ("email" = 'alice@example.com')
+             UNION SELECT * FROM "users" WHERE ("email" = 'betsy@example.com')
+             UNION ALL SELECT * FROM "users" WHERE ("email" = 'chris@example.com')) SELECT count(*) FROM "__subquery__"
+            """.replacingOccurrences(of: "\n", with: ""),
+            alice.union(betsy).union(all: true, chris).count
+        )
+        assertSQL(
+            """
+            WITH "__subquery__" AS (SELECT DISTINCT "email" FROM "users"
+             UNION SELECT "email" FROM "users" ORDER BY "email" LIMIT 5) SELECT count(*) FROM "__subquery__"
+            """.replacingOccurrences(of: "\n", with: ""),
+            users.select(distinct: email).union(users.select(email)).order(email).limit(5).count
+        )
+
+        let cte = Table("cte")
+        assertSQL(
+            """
+            WITH "__subquery__" AS (WITH "cte" AS (SELECT * FROM "users")
+             SELECT * FROM "cte" UNION ALL SELECT * FROM "cte") SELECT count(*) FROM "__subquery__"
+            """.replacingOccurrences(of: "\n", with: ""),
+            cte.with(cte, as: users).union(all: true, cte).count
+        )
+    }
+
     func test_scalar_returnsScalarExpression() {
         assertSQL("SELECT \"int\" FROM \"table\"", table.select(int) as ScalarQuery<Int>)
         assertSQL("SELECT \"intOptional\" FROM \"table\"", table.select(intOptional) as ScalarQuery<Int?>)

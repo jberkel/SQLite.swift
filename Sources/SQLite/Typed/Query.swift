@@ -177,9 +177,13 @@ extension SchemaType {
     ///
     ///     users.select(distinct: email).count
     ///     // WITH "__subquery__" AS (SELECT DISTINCT "email" FROM "users") SELECT count(*) FROM "__subquery__"
+    ///
+    ///     users.filter(email == "alice@example.com").union(users.filter(email == "sally@example.com")).count
+    ///     // WITH "__subquery__" AS (SELECT * FROM "users" WHERE ("email" = 'alice@example.com') UNION SELECT * FROM "users" WHERE ("email" = 'sally@example.com')) SELECT count(*) FROM "__subquery__"
     public var count: ScalarQuery<Int> {
-        // count(*) would ignore DISTINCT and LIMIT, so count the query's rows in a subquery
-        guard clauses.select.distinct || clauses.limit != nil else {
+        // count(*) would ignore DISTINCT and LIMIT, or only rewrite the first branch of UNION,
+        // so count the query's rows in a subquery
+        guard clauses.select.distinct || clauses.limit != nil || !clauses.union.isEmpty else {
             return select(Expression.count(*))
         }
         let subquery = Table("__subquery__")
