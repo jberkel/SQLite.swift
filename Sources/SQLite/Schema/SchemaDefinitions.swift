@@ -63,7 +63,7 @@ public struct ColumnDefinition: Equatable, Sendable {
                 self = .INTEGER
             } else if ["CHAR", "CLOB", "TEXT"].first(where: {test.contains($0)}) != nil { // Rule 2
                 self = .TEXT
-            } else if string.contains("BLOB") { // Rule 3
+            } else if test.contains("BLOB") { // Rule 3
                 self = .BLOB
             } else if ["REAL", "FLOA", "DOUB"].first(where: {test.contains($0)}) != nil { // Rule 4
                 self = .REAL
@@ -81,7 +81,7 @@ public struct ColumnDefinition: Equatable, Sendable {
         case REPLACE
 
         init?(_ string: String) {
-            guard let value = (OnConflict.allCases.first { $0.rawValue == string }) else { return nil }
+            guard let value = (OnConflict.allCases.first { $0.rawValue == string.uppercased() }) else { return nil }
             self = value
         }
     }
@@ -91,7 +91,10 @@ public struct ColumnDefinition: Equatable, Sendable {
         let onConflict: OnConflict?
 
         // swiftlint:disable:next force_try
-        static let pattern = try! NSRegularExpression(pattern: "PRIMARY KEY\\s*(?:ASC|DESC)?\\s*(?:ON CONFLICT (\\w+)?)?\\s*(AUTOINCREMENT)?")
+        static let pattern = try! NSRegularExpression(
+            pattern: "PRIMARY KEY\\s*(?:ASC|DESC)?\\s*(?:ON CONFLICT (\\w+)?)?\\s*(AUTOINCREMENT)?",
+            options: .caseInsensitive
+        )
 
         public init(autoIncrement: Bool = true, onConflict: OnConflict? = nil) {
             self.autoIncrement = autoIncrement
@@ -202,7 +205,7 @@ public enum LiteralValue: Equatable, CustomStringConvertible, Sendable {
             self = .NULL
             return
         }
-        switch string {
+        switch string.uppercased() {
         case "NULL": self = .NULL
         case "TRUE": self = .TRUE
         case "FALSE": self = .FALSE
@@ -254,8 +257,8 @@ public struct IndexDefinition: Equatable, Sendable {
     static let maxIndexLength = 64
 
     // swiftlint:disable force_try
-    static let whereRe = try! NSRegularExpression(pattern: "\\sWHERE\\s+(.+)$")
-    static let orderRe = try! NSRegularExpression(pattern: "\"?(\\w+)\"? DESC")
+    static let whereRe = try! NSRegularExpression(pattern: "\\sWHERE\\s+(.+)$", options: .caseInsensitive)
+    static let orderRe = try! NSRegularExpression(pattern: "\"?(\\w+)\"? DESC", options: .caseInsensitive)
     // swiftlint:enable force_try
 
     public enum Order: String, Sendable { case ASC, DESC }

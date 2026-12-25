@@ -115,6 +115,25 @@ class SchemaReaderTests: SQLiteTestCase {
         )
     }
 
+    func test_columnDefinitions_lowercase_sql() throws {
+        try db.run("""
+            create table t (
+                id integer primary key on conflict ignore autoincrement,
+                data mediumblob,
+                created_at text default current_timestamp,
+                note text default null
+            )
+            """)
+
+        XCTAssertEqual(
+            try schemaReader.columnDefinitions(table: "t"), [
+            ColumnDefinition(name: "id", primaryKey: .init(autoIncrement: true, onConflict: .IGNORE), type: .INTEGER),
+            ColumnDefinition(name: "data", type: .BLOB),
+            ColumnDefinition(name: "created_at", type: .TEXT, defaultValue: .CURRENT_TIMESTAMP),
+            ColumnDefinition(name: "note", type: .TEXT, defaultValue: .NULL)
+        ])
+    }
+
     func test_columnDefinitions_composite_primary_keys() throws {
         try db.run("""
         CREATE TABLE t (
@@ -172,6 +191,20 @@ class SchemaReaderTests: SQLiteTestCase {
                 origin: .createIndex
             )
         ])
+    }
+
+    func test_indexDefinitions_lowercase_sql() throws {
+        try db.run("create index index_users on users (age desc, email) where age > 18")
+
+        let index = try schemaReader.indexDefinitions(table: "users").first { !$0.isInternal }
+        XCTAssertEqual(index, IndexDefinition(
+            table: "users",
+            name: "index_users",
+            columns: ["age", "email"],
+            where: "age > 18",
+            orders: ["age": .DESC],
+            origin: .createIndex
+        ))
     }
 
     func test_foreignKeys_info_empty() throws {
