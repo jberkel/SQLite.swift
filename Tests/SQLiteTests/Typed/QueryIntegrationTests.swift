@@ -134,6 +134,49 @@ class QueryIntegrationTests: SQLiteTestCase {
         }
     }
 
+    func test_count_union_matchesReturnedRows() throws {
+        let managerId = SQLite.Expression<Int64?>("manager_id")
+        let aliceId = try db.run(users.insert(email <- "alice@example.com", age <- 30))
+        _ = try db.run(users.insert(email <- "betsy@example.com", age <- 30, managerId <- aliceId))
+        try insertUser("chris", age: 42)
+        try insertUsers("dave", "emma")
+
+        let alice = users.filter(email == "alice@example.com")
+        let betsy = users.filter(email == "betsy@example.com")
+        let chris = users.filter(email == "chris@example.com")
+        let age30 = users.filter(age == 30)
+        let cte = Table("cte")
+        let managers = users.alias("managers")
+        let joined = users.join(managers, on: managers[id] == users[managerId])
+
+        let queries: [Table] = [
+            alice.select(email).union(betsy.select(email)),
+            users.select(email).union(all: true, users.select(email)),
+            alice.union(betsy),
+            age30.union(alice),
+            alice.select(id, email).union(betsy.select(id, email)),
+            users.union(all: true, users),
+            alice.union(betsy).union(chris),
+            alice.union(all: true, alice).union(all: true, betsy),
+            alice.union(betsy).order(email.desc),
+            users.union(all: true, users).limit(3),
+            users.union(all: true, users).limit(3, offset: 8),
+            users.union(all: true, users).limit(3, offset: 10),
+            users.select(distinct: age).union(users.select(distinct: age)),
+            users.select(distinct: age).union(all: true, users.select(distinct: age)),
+            users.select(age).union(all: true, users.select(distinct: age)),
+            cte.with(cte, as: age30).union(users.filter(age == 42)),
+            cte.with(cte, as: age30).union(all: true, cte),
+            users.select(email, email).union(users.select(email, email)),
+            users.select(email, email).union(all: true, users.select(email, email)),
+            joined.union(all: true, joined)
+        ]
+        for query in queries {
+            let rows = try db.prepareRowIterator(query).map { $0 }
+            XCTAssertEqual(rows.count, try db.scalar(query.count), query.asSQL())
+        }
+    }
+
     func test_pluck() throws {
         let rowid = try db.run(users.insert(email <- "alice@example.com"))
         XCTAssertEqual(rowid, try db.pluck(users)![id])
