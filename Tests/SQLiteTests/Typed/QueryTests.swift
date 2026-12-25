@@ -51,44 +51,59 @@ class QueryTests: XCTestCase {
     }
 
     func test_union_compilesUnionClause() {
-        assertSQL("SELECT * FROM \"users\" UNION SELECT * FROM \"posts\"", users.union(posts))
+        assertSQL("""
+                  SELECT * FROM "users" UNION SELECT * FROM "posts"
+                  """,
+                  users.union(posts))
     }
 
     func test_union_compilesUnionAllClause() {
-        assertSQL("SELECT * FROM \"users\" UNION ALL SELECT * FROM \"posts\"", users.union(all: true, posts))
+        assertSQL("""
+                  SELECT * FROM "users" UNION ALL SELECT * FROM "posts"
+                  """,
+                  users.union(all: true, posts))
     }
 
     func test_join_compilesJoinClause() {
-        assertSQL(
-            "SELECT * FROM \"users\" INNER JOIN \"posts\" ON (\"posts\".\"user_id\" = \"users\".\"id\")",
-            users.join(posts, on: posts[userId] == users[id])
+        assertSQL("""
+                  SELECT * FROM "users" INNER JOIN "posts" ON ("posts"."user_id" = "users"."id")
+                  """,
+                  users.join(posts, on: posts[userId] == users[id])
         )
     }
 
     func test_join_withExplicitType_compilesJoinClauseWithType() {
         assertSQL(
-            "SELECT * FROM \"users\" LEFT OUTER JOIN \"posts\" ON (\"posts\".\"user_id\" = \"users\".\"id\")",
+            """
+            SELECT * FROM "users" LEFT OUTER JOIN "posts" ON ("posts"."user_id" = "users"."id")
+            """,
             users.join(.leftOuter, posts, on: posts[userId] == users[id])
         )
 
         assertSQL(
-            "SELECT * FROM \"users\" CROSS JOIN \"posts\" ON (\"posts\".\"user_id\" = \"users\".\"id\")",
+            """
+            SELECT * FROM "users" CROSS JOIN "posts" ON ("posts"."user_id" = "users"."id")
+            """,
             users.join(.cross, posts, on: posts[userId] == users[id])
         )
     }
 
     func test_join_withTableCondition_compilesJoinClauseWithTableCondition() {
         assertSQL(
-            "SELECT * FROM \"users\" INNER JOIN \"posts\" ON ((\"posts\".\"user_id\" = \"users\".\"id\") AND \"published\")",
+            """
+            SELECT * FROM "users" INNER JOIN "posts" ON (("posts"."user_id" = "users"."id") AND "published")
+            """,
             users.join(posts.filter(published), on: posts[userId] == users[id])
         )
     }
 
     func test_join_whenChained_compilesAggregateJoinClause() {
         assertSQL(
-            "SELECT * FROM \"users\" " +
-            "INNER JOIN \"posts\" ON (\"posts\".\"user_id\" = \"users\".\"id\") " +
-            "INNER JOIN \"categories\" ON (\"categories\".\"id\" = \"posts\".\"category_id\")",
+            """
+            SELECT * FROM "users"
+             INNER JOIN "posts" ON ("posts"."user_id" = "users"."id")
+             INNER JOIN "categories" ON ("categories"."id" = "posts"."category_id")
+            """.replacingOccurrences(of: "\n", with: ""),
             users.join(posts, on: posts[userId] == users[id]).join(categories, on: categories[id] == posts[categoryId])
         )
     }
@@ -127,32 +142,50 @@ class QueryTests: XCTestCase {
 
     func test_filter_whenChained_compilesAggregateWhereClause() {
         assertSQL(
-            "SELECT * FROM \"users\" WHERE ((\"age\" >= 35) AND \"admin\")",
+            """
+            SELECT * FROM "users" WHERE (("age" >= 35) AND "admin")
+            """,
             users.filter(age >= 35).filter(admin)
         )
     }
 
     func test_group_withSingleExpressionName_compilesGroupClause() {
-        assertSQL("SELECT * FROM \"users\" GROUP BY \"age\"",
+        assertSQL(
+            """
+            SELECT * FROM "users" GROUP BY "age"
+            """,
             users.group(age))
     }
 
     func test_group_withVariadicExpressionNames_compilesGroupClause() {
-        assertSQL("SELECT * FROM \"users\" GROUP BY \"age\", \"admin\"", users.group(age, admin))
+        assertSQL("""
+                  SELECT * FROM "users" GROUP BY "age", "admin"
+                  """,
+                  users.group(age, admin))
     }
 
     func test_group_withExpressionNameAndHavingBindings_compilesGroupClause() {
-        assertSQL("SELECT * FROM \"users\" GROUP BY \"age\" HAVING \"admin\"", users.group(age, having: admin))
-        assertSQL("SELECT * FROM \"users\" GROUP BY \"age\" HAVING (\"age\" >= 30)", users.group(age, having: age >= 30))
+        assertSQL("""
+                 SELECT * FROM "users" GROUP BY "age" HAVING "admin"
+                 """,
+                  users.group(age, having: admin))
+        assertSQL("""
+                  SELECT * FROM "users" GROUP BY "age" HAVING ("age" >= 30)
+                  """,
+                  users.group(age, having: age >= 30))
     }
 
     func test_group_withExpressionNamesAndHavingBindings_compilesGroupClause() {
         assertSQL(
-            "SELECT * FROM \"users\" GROUP BY \"age\", \"admin\" HAVING \"admin\"",
+            """
+            SELECT * FROM "users" GROUP BY "age", "admin" HAVING "admin"
+            """,
             users.group([age, admin], having: admin)
         )
         assertSQL(
-            "SELECT * FROM \"users\" GROUP BY \"age\", \"admin\" HAVING (\"age\" >= 30)",
+            """
+            SELECT * FROM "users" GROUP BY "age", "admin" HAVING ("age" >= 30)
+            """,
             users.group([age, admin], having: age >= 30)
         )
     }
@@ -169,20 +202,8 @@ class QueryTests: XCTestCase {
         assertSQL("SELECT * FROM \"users\" ORDER BY \"age\", \"email\"", users.order([age, email]))
     }
 
-    func test_order_withExpressionAndSortDirection_compilesOrderClause() {
-//        AssertSQL("SELECT * FROM \"users\" ORDER BY \"age\" DESC, \"email\" ASC", users.order(age.desc, email.asc))
-    }
-
     func test_order_whenChained_resetsOrderClause() {
         assertSQL("SELECT * FROM \"users\" ORDER BY \"age\"", users.order(email).order(age))
-    }
-
-    func test_reverse_withoutOrder_ordersByRowIdDescending() {
-//        AssertSQL("SELECT * FROM \"users\" ORDER BY \"ROWID\" DESC", users.reverse())
-    }
-
-    func test_reverse_withOrder_reversesOrder() {
-//        AssertSQL("SELECT * FROM \"users\" ORDER BY \"age\" DESC, \"email\" ASC", users.order(age, email.desc).reverse())
     }
 
     func test_limit_compilesLimitClause() {
@@ -213,8 +234,9 @@ class QueryTests: XCTestCase {
         let managers = users.alias("managers")
 
         assertSQL(
-            "SELECT * FROM \"users\" " +
-            "INNER JOIN \"users\" AS \"managers\" ON (\"managers\".\"id\" = \"users\".\"manager_id\")",
+            """
+            SELECT * FROM "users" INNER JOIN "users" AS "managers" ON ("managers"."id" = "users"."manager_id")
+            """,
             users.join(managers, on: managers[id] == users[managerId])
         )
     }
@@ -222,35 +244,45 @@ class QueryTests: XCTestCase {
     func test_with_compilesWithClause() {
         let temp = Table("temp")
 
-        assertSQL("WITH \"temp\" AS (SELECT * FROM \"users\") SELECT * FROM \"temp\"",
+        assertSQL("""
+                  WITH "temp" AS (SELECT * FROM "users") SELECT * FROM "temp"
+                  """,
                   temp.with(temp, as: users))
     }
 
     func test_with_compilesWithRecursiveClause() {
         let temp = Table("temp")
 
-        assertSQL("WITH RECURSIVE \"temp\" AS (SELECT * FROM \"users\") SELECT * FROM \"temp\"",
+        assertSQL("""
+                  WITH RECURSIVE "temp" AS (SELECT * FROM "users") SELECT * FROM "temp"
+                  """,
                   temp.with(temp, recursive: true, as: users))
     }
 
     func test_with_compilesWithMaterializedClause() {
         let temp = Table("temp")
 
-        assertSQL("WITH \"temp\" AS MATERIALIZED (SELECT * FROM \"users\") SELECT * FROM \"temp\"",
+        assertSQL("""
+                  WITH "temp" AS MATERIALIZED (SELECT * FROM "users") SELECT * FROM "temp"
+                  """,
                   temp.with(temp, hint: .materialized, as: users))
     }
 
     func test_with_compilesWithNotMaterializedClause() {
         let temp = Table("temp")
 
-        assertSQL("WITH \"temp\" AS NOT MATERIALIZED (SELECT * FROM \"users\") SELECT * FROM \"temp\"",
+        assertSQL("""
+                  WITH "temp" AS NOT MATERIALIZED (SELECT * FROM "users") SELECT * FROM "temp"
+                  """,
                   temp.with(temp, hint: .notMaterialized, as: users))
     }
 
     func test_with_columns_compilesWithClause() {
         let temp = Table("temp")
 
-        assertSQL("WITH \"temp\" (\"id\", \"email\") AS (SELECT * FROM \"users\") SELECT * FROM \"temp\"",
+        assertSQL("""
+                  WITH "temp" ("id", "email") AS (SELECT * FROM "users") SELECT * FROM "temp"
+                  """,
                   temp.with(temp, columns: [id, email], recursive: false, hint: nil, as: users))
     }
 
@@ -266,10 +298,10 @@ class QueryTests: XCTestCase {
 
         assertSQL(
             """
-            WITH RECURSIVE \"temp\" AS (SELECT * FROM \"users\"),
-             \"second\" AS (SELECT * FROM \"posts\"),
-             \"third\" AS MATERIALIZED (SELECT * FROM \"categories\")
-             SELECT * FROM \"temp\"
+            WITH RECURSIVE "temp" AS (SELECT * FROM "users"),
+             "second" AS (SELECT * FROM "posts"),
+             "third" AS MATERIALIZED (SELECT * FROM "categories")
+             SELECT * FROM "temp"
             """.replacingOccurrences(of: "\n", with: ""),
             query
         )
@@ -277,14 +309,18 @@ class QueryTests: XCTestCase {
 
     func test_insert_compilesInsertExpression() {
         assertSQL(
-            "INSERT INTO \"users\" (\"email\", \"age\") VALUES ('alice@example.com', 30)",
+            """
+            INSERT INTO "users" ("email", "age") VALUES ('alice@example.com', 30)
+            """,
             users.insert(email <- "alice@example.com", age <- 30)
         )
     }
 
     func test_insert_withOnConflict_compilesInsertOrOnConflictExpression() {
         assertSQL(
-            "INSERT OR REPLACE INTO \"users\" (\"email\", \"age\") VALUES ('alice@example.com', 30)",
+            """
+            INSERT OR REPLACE INTO "users" ("email", "age") VALUES ('alice@example.com', 30)
+            """,
             users.insert(or: .replace, email <- "alice@example.com", age <- 30)
         )
     }
@@ -297,7 +333,9 @@ class QueryTests: XCTestCase {
         let emails = Table("emails")
 
         assertSQL(
-            "INSERT INTO \"emails\" SELECT \"email\" FROM \"users\" WHERE \"admin\"",
+            """
+            INSERT INTO "emails" SELECT "email" FROM "users" WHERE "admin"
+            """,
             emails.insert(users.select(email).filter(admin))
         )
     }
@@ -305,16 +343,17 @@ class QueryTests: XCTestCase {
     func test_insert_many_compilesInsertManyExpression() {
         assertSQL(
             """
-            INSERT INTO \"users\" (\"email\", \"age\") VALUES ('alice@example.com', 30), ('geoff@example.com', 32),
-             ('alex@example.com', 83)
-            """.replacingOccurrences(of: "\n", with: ""),
+            INSERT INTO "users" ("email", "age") VALUES ('alice@example.com', 30), ('geoff@example.com', 32), ('alex@example.com', 83)
+            """,
             users.insertMany([[email <- "alice@example.com", age <- 30],
                               [email <- "geoff@example.com", age <- 32], [email <- "alex@example.com", age <- 83]])
         )
     }
     func test_insert_many_compilesInsertManyNoneExpression() {
         assertSQL(
-            "INSERT INTO \"users\" DEFAULT VALUES",
+            """
+            INSERT INTO "users" DEFAULT VALUES
+            """,
             users.insertMany([])
         )
     }
@@ -322,7 +361,7 @@ class QueryTests: XCTestCase {
     func test_insert_many_withOnConflict_compilesInsertManyOrOnConflictExpression() {
         assertSQL(
             """
-            INSERT OR REPLACE INTO \"users\" (\"email\", \"age\") VALUES ('alice@example.com', 30),
+            INSERT OR REPLACE INTO "users" ("email", "age") VALUES ('alice@example.com', 30),
              ('geoff@example.com', 32), ('alex@example.com', 83)
             """.replacingOccurrences(of: "\n", with: ""),
             users.insertMany(or: .replace, [[email <- "alice@example.com", age <- 30],
@@ -338,7 +377,7 @@ class QueryTests: XCTestCase {
         let insert = try emails.insert(value)
         assertSQL(
             """
-            INSERT INTO \"emails\" (\"int\", \"string\", \"bool\", \"float\", \"double\", \"date\", \"uuid\")
+            INSERT INTO "emails" ("int", "string", "bool", "float", "double", "date", "uuid")
              VALUES (1, '2', 1, 3.0, 4.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F')
             """.replacingOccurrences(of: "\n", with: ""),
             insert
@@ -358,8 +397,8 @@ class QueryTests: XCTestCase {
 
         let expectedSQL =
             """
-            INSERT INTO \"emails\" (\"int\", \"string\", \"bool\", \"float\", \"double\", \"date\", \"uuid\", \"optional\",
-             \"sub\") VALUES (1, '2', 1, 3.0, 4.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F',
+            INSERT INTO "emails" ("int", "string", "bool", "float", "double", "date", "uuid", "optional",
+             "sub") VALUES (1, '2', 1, 3.0, 4.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F',
              'optional', '\(encodedJSONString)')
             """.replacingOccurrences(of: "\n", with: "")
 
@@ -404,8 +443,8 @@ class QueryTests: XCTestCase {
     func test_upsert_withOnConflict_compilesInsertOrOnConflictExpression() {
         assertSQL(
             """
-            INSERT INTO \"users\" (\"email\", \"age\") VALUES ('alice@example.com', 30) ON CONFLICT (\"email\")
-             DO UPDATE SET \"age\" = \"excluded\".\"age\"
+            INSERT INTO "users" ("email", "age") VALUES ('alice@example.com', 30) ON CONFLICT ("email")
+             DO UPDATE SET "age" = "excluded"."age"
             """.replacingOccurrences(of: "\n", with: ""),
             users.upsert(email <- "alice@example.com", age <- 30, onConflictOf: email)
         )
@@ -419,11 +458,11 @@ class QueryTests: XCTestCase {
         let insert = try emails.upsert(value, onConflictOf: string)
         assertSQL(
             """
-            INSERT INTO \"emails\" (\"int\", \"string\", \"bool\", \"float\", \"double\", \"date\", \"uuid\")
-             VALUES (1, '2', 1, 3.0, 4.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F') ON CONFLICT (\"string\")
-             DO UPDATE SET \"int\" = \"excluded\".\"int\", \"bool\" = \"excluded\".\"bool\",
-             \"float\" = \"excluded\".\"float\", \"double\" = \"excluded\".\"double\", \"date\" = \"excluded\".\"date\",
-             \"uuid\" = \"excluded\".\"uuid\"
+            INSERT INTO "emails" ("int", "string", "bool", "float", "double", "date", "uuid")
+             VALUES (1, '2', 1, 3.0, 4.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F') ON CONFLICT ("string")
+             DO UPDATE SET "int" = "excluded"."int", "bool" = "excluded"."bool",
+             "float" = "excluded"."float", "double" = "excluded"."double", "date" = "excluded"."date",
+             "uuid" = "excluded"."uuid"
             """.replacingOccurrences(of: "\n", with: ""),
             insert
         )
@@ -440,7 +479,7 @@ class QueryTests: XCTestCase {
         let insert = try emails.insertMany([value1, value2, value3])
         assertSQL(
             """
-            INSERT INTO \"emails\" (\"int\", \"string\", \"bool\", \"float\", \"double\", \"date\", \"uuid\", \"optional\", \"sub\")
+            INSERT INTO "emails" ("int", "string", "bool", "float", "double", "date", "uuid", "optional", "sub")
              VALUES (1, '2', 1, 3.0, 4.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F', NULL, NULL),
              (2, '3', 1, 3.0, 5.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F', 'optional', NULL),
              (3, '4', 1, 3.0, 6.0, '1970-01-01T00:00:00.000', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F', NULL, NULL)
@@ -456,7 +495,7 @@ class QueryTests: XCTestCase {
         let insert = try emails.insertMany([value1, value2])
         assertSQL(
             """
-            INSERT INTO \"emails\" (\"int\", \"string\", \"bool\", \"float\", \"double\", \"date\", \"uuid\")
+            INSERT INTO "emails" ("int", "string", "bool", "float", "double", "date", "uuid")
              VALUES (5, NULL, NULL, NULL, NULL, NULL, NULL), (NULL, 'hello', NULL, NULL, NULL, NULL, NULL)
             """.replacingOccurrences(of: "\n", with: ""),
             insert
@@ -469,21 +508,27 @@ class QueryTests: XCTestCase {
         let value2 = TestOptionalCodable(int: 6, string: "world", bool: nil, float: nil, double: nil, date: nil, uuid: nil)
         let insert = try emails.insertMany([value1, value2])
         assertSQL(
-            "INSERT INTO \"emails\" (\"int\", \"string\") VALUES (5, 'hello'), (6, 'world')",
+            """
+            INSERT INTO "emails" ("int", "string") VALUES (5, 'hello'), (6, 'world')
+            """,
             insert
         )
     }
 
     func test_update_compilesUpdateExpression() {
         assertSQL(
-            "UPDATE \"users\" SET \"age\" = 30, \"admin\" = 1 WHERE (\"id\" = 1)",
+            """
+            UPDATE "users" SET "age" = 30, "admin" = 1 WHERE ("id" = 1)
+            """,
             users.filter(id == 1).update(age <- 30, admin <- true)
         )
     }
 
     func test_update_compilesUpdateLimitOrderExpression() {
         assertSQL(
-            "UPDATE \"users\" SET \"age\" = 30 ORDER BY \"id\" LIMIT 1",
+            """
+            UPDATE "users" SET "age" = 30 ORDER BY "id" LIMIT 1
+            """,
             users.order(id).limit(1).update(age <- 30)
         )
     }
@@ -495,8 +540,8 @@ class QueryTests: XCTestCase {
         let update = try emails.update(value)
         assertSQL(
             """
-            UPDATE \"emails\" SET \"int\" = 1, \"string\" = '2', \"bool\" = 1, \"float\" = 3.0, \"double\" = 4.0,
-             \"date\" = '1970-01-01T00:00:00.000', \"uuid\" = 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F'
+            UPDATE "emails" SET "int" = 1, "string" = '2', "bool" = 1, "float" = 3.0, "double" = 4.0,
+             "date" = '1970-01-01T00:00:00.000', "uuid" = 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F'
             """.replacingOccurrences(of: "\n", with: ""),
             update
         )
@@ -515,8 +560,8 @@ class QueryTests: XCTestCase {
 
         let expectedPrefix =
             """
-            UPDATE \"emails\" SET \"int\" = 1, \"string\" = '2', \"bool\" = 1, \"float\" = 3.0, \"double\" = 4.0,
-             \"date\" = '1970-01-01T00:00:00.000', \"uuid\" = 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F', \"sub\" = '
+            UPDATE "emails" SET "int" = 1, "string" = '2', "bool" = 1, "float" = 3.0, "double" = 4.0,
+             "date" = '1970-01-01T00:00:00.000', "uuid" = 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F', "sub" = '
             """.replacingOccurrences(of: "\n", with: "")
         let expectedSuffix = "'"
 
@@ -534,21 +579,27 @@ class QueryTests: XCTestCase {
 
     func test_delete_compilesDeleteExpression() {
         assertSQL(
-            "DELETE FROM \"users\" WHERE (\"id\" = 1)",
+            """
+            DELETE FROM "users" WHERE ("id" = 1)
+            """,
             users.filter(id == 1).delete()
         )
     }
 
     func test_delete_compilesDeleteLimitOrderExpression() {
         assertSQL(
-            "DELETE FROM \"users\" ORDER BY \"id\" LIMIT 1",
+            """
+            DELETE FROM "users" ORDER BY "id" LIMIT 1
+            """,
             users.order(id).limit(1).delete()
         )
     }
 
     func test_delete_compilesExistsExpression() {
         assertSQL(
-            "SELECT EXISTS (SELECT * FROM \"users\")",
+            """
+            SELECT EXISTS (SELECT * FROM "users")
+            """,
             users.exists
         )
     }
@@ -558,17 +609,28 @@ class QueryTests: XCTestCase {
     }
 
     func test_count_withDistinct_countsDistinctRows() {
-        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT \"email\" FROM \"users\" WHERE \"admin\") SELECT count(*) FROM \"__subquery__\"",
+        assertSQL("""
+                  WITH "__subquery__" AS (SELECT DISTINCT "email" FROM "users" WHERE "admin") SELECT count(*) FROM "__subquery__"
+                  """,
                   users.select(distinct: email).filter(admin).count)
-        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT \"age\", \"admin\" FROM \"users\") SELECT count(*) FROM \"__subquery__\"",
+        assertSQL("""
+                  WITH "__subquery__" AS (SELECT DISTINCT "age", "admin" FROM "users") SELECT count(*) FROM "__subquery__"
+                  """,
                   users.select(distinct: [age, admin]).count)
-        assertSQL("WITH \"__subquery__\" AS (SELECT DISTINCT * FROM \"users\") SELECT count(*) FROM \"__subquery__\"",
+        assertSQL("""
+                  WITH "__subquery__" AS (SELECT DISTINCT * FROM "users") SELECT count(*) FROM "__subquery__"
+                  """,
                   users.select(distinct: *).count)
     }
 
     func test_count_withLimit_countsLimitedRows() {
-        assertSQL("WITH \"__subquery__\" AS (SELECT * FROM \"users\" LIMIT 5) SELECT count(*) FROM \"__subquery__\"", users.limit(5).count)
-        assertSQL("WITH \"__subquery__\" AS (SELECT * FROM \"users\" LIMIT 5 OFFSET 5) SELECT count(*) FROM \"__subquery__\"",
+        assertSQL("""
+                  WITH "__subquery__" AS (SELECT * FROM "users" LIMIT 5) SELECT count(*) FROM "__subquery__"
+                  """,
+                  users.limit(5).count)
+        assertSQL("""
+                  WITH "__subquery__" AS (SELECT * FROM "users" LIMIT 5 OFFSET 5) SELECT count(*) FROM "__subquery__"
+                  """,
                   users.limit(5, offset: 5).count)
     }
 
@@ -608,8 +670,6 @@ class QueryTests: XCTestCase {
 
     func test_tableNamespacedByDatabase() {
         let table = Table("table", database: "attached")
-
         assertSQL("SELECT * FROM \"attached\".\"table\"", table)
     }
-
 }
