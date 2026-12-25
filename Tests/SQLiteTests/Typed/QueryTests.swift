@@ -449,6 +449,31 @@ class QueryTests: XCTestCase {
         )
     }
 
+    func test_insert_many_encodables_same_count_different_fields() throws {
+        let emails = Table("emails")
+        let value1 = TestOptionalCodable(int: 5, string: nil, bool: nil, float: nil, double: nil, date: nil, uuid: nil)
+        let value2 = TestOptionalCodable(int: nil, string: "hello", bool: nil, float: nil, double: nil, date: nil, uuid: nil)
+        let insert = try emails.insertMany([value1, value2])
+        assertSQL(
+            """
+            INSERT INTO \"emails\" (\"int\", \"string\", \"bool\", \"float\", \"double\", \"date\", \"uuid\")
+             VALUES (5, NULL, NULL, NULL, NULL, NULL, NULL), (NULL, 'hello', NULL, NULL, NULL, NULL, NULL)
+            """.replacingOccurrences(of: "\n", with: ""),
+            insert
+        )
+    }
+
+    func test_insert_many_encodables_same_columns() throws {
+        let emails = Table("emails")
+        let value1 = TestOptionalCodable(int: 5, string: "hello", bool: nil, float: nil, double: nil, date: nil, uuid: nil)
+        let value2 = TestOptionalCodable(int: 6, string: "world", bool: nil, float: nil, double: nil, date: nil, uuid: nil)
+        let insert = try emails.insertMany([value1, value2])
+        assertSQL(
+            "INSERT INTO \"emails\" (\"int\", \"string\") VALUES (5, 'hello'), (6, 'world')",
+            insert
+        )
+    }
+
     func test_update_compilesUpdateExpression() {
         assertSQL(
             "UPDATE \"users\" SET \"age\" = 30, \"admin\" = 1 WHERE (\"id\" = 1)",
