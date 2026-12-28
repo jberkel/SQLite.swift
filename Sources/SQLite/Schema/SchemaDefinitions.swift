@@ -429,8 +429,8 @@ extension ColumnDefinition.PrimaryKey {
     func toSQL() -> String {
         [
             "PRIMARY KEY",
-            autoIncrement ? "AUTOINCREMENT" : nil,
-            onConflict.map { "ON CONFLICT \($0.rawValue)" }
+            onConflict.map { "ON CONFLICT \($0.rawValue)" },
+            autoIncrement ? "AUTOINCREMENT" : nil
         ].compactMap { $0 }.joined(separator: " ")
     }
 }

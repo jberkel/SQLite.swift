@@ -326,6 +326,13 @@ class PrimaryKeyTests: XCTestCase {
         )
     }
 
+    func test_toSQL_autoincrement_on_conflict() {
+        XCTAssertEqual(
+            ColumnDefinition.PrimaryKey(autoIncrement: true, onConflict: .IGNORE).toSQL(),
+            "PRIMARY KEY ON CONFLICT IGNORE AUTOINCREMENT"
+        )
+    }
+
     func test_fromSQL() {
         XCTAssertEqual(
             ColumnDefinition.PrimaryKey(sql: "PRIMARY KEY"),
