@@ -450,6 +450,16 @@ class QueryTests: XCTestCase {
         )
     }
 
+    func test_upsert_excludesAllConflictColumnsFromUpdate() {
+        assertSQL(
+            """
+            INSERT INTO "posts" ("user_id", "category_id", "published") VALUES (1, 2, 1) ON CONFLICT ("user_id", "category_id")
+             DO UPDATE SET "published" = "excluded"."published"
+            """.replacingOccurrences(of: "\n", with: ""),
+            posts.upsert(userId <- 1, categoryId <- 2, published <- true, onConflictOf: [userId, categoryId])
+        )
+    }
+
     func test_upsert_encodable() throws {
         let emails = Table("emails")
         let string = SQLite.Expression<String>("string")

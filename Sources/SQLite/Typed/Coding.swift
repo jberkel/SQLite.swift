@@ -122,6 +122,12 @@ extension QueryType {
     /// - Returns: An `INSERT` statement fort the encodable object
     public func upsert(_ encodable: Encodable, userInfo: [CodingUserInfoKey: Any] = [:],
                        otherSetters: [Setter] = [], onConflictOf conflicting: Expressible) throws -> Insert {
+        try upsert(encodable, userInfo: userInfo, otherSetters: otherSetters, onConflictOf: [conflicting])
+    }
+
+    /// Upserts the encoded values using the columns of a composite unique constraint.
+    public func upsert(_ encodable: Encodable, userInfo: [CodingUserInfoKey: Any] = [:],
+                       otherSetters: [Setter] = [], onConflictOf conflicting: [Expressible]) throws -> Insert {
         let encoder = SQLiteEncoder(userInfo: userInfo)
         try encodable.encode(to: encoder)
         return self.upsert(encoder.setters + otherSetters, onConflictOf: conflicting)
