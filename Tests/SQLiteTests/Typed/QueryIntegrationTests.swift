@@ -134,6 +134,19 @@ class QueryIntegrationTests: SQLiteTestCase {
         }
     }
 
+    func test_count_groupedQuery_countsGroups() throws {
+        try insertUser("alice", age: 30)
+        try insertUser("betsy", age: 30)
+        try insertUser("chris", age: 30)
+        try insertUser("dave", age: 42)
+
+        let grouped = users.group(age).order(age)
+        XCTAssertEqual(2, try db.scalar(grouped.count))
+
+        let filteredGroups = users.group(age, having: age == 30)
+        XCTAssertEqual(1, try db.scalar(filteredGroups.count))
+    }
+
     func test_count_union_matchesReturnedRows() throws {
         let managerId = SQLite.Expression<Int64?>("manager_id")
         let aliceId = try db.run(users.insert(email <- "alice@example.com", age <- 30))
