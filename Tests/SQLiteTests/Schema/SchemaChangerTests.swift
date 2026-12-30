@@ -276,6 +276,18 @@ class SchemaChangerTests: SQLiteTestCase {
         ])
     }
 
+    func test_create_table_autoincrement_on_conflict() throws {
+        let id = ColumnDefinition(name: "id",
+                                  primaryKey: .init(autoIncrement: true, onConflict: .IGNORE),
+                                  type: .INTEGER)
+
+        try schemaChanger.create(table: "foo") { table in
+            table.add(column: id)
+        }
+
+        XCTAssertEqual(try schema.columnDefinitions(table: "foo"), [id])
+    }
+
     func test_create_table_add_column_expression() throws {
         try schemaChanger.create(table: "foo") { table in
             table.add(expression: SQLite.Expression<String>("name"))
