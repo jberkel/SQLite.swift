@@ -257,7 +257,10 @@ public struct IndexDefinition: Equatable, Sendable {
     static let maxIndexLength = 64
 
     // swiftlint:disable force_try
-    static let whereRe = try! NSRegularExpression(pattern: "\\sWHERE\\s+(.+)$", options: .caseInsensitive)
+    static let whereRe = try! NSRegularExpression(
+        pattern: "\\)(?:\\s|--[^\\n]*\\n|/\\*.*?\\*/)*WHERE\\s+(.+)$",
+        options: [.caseInsensitive, .dotMatchesLineSeparators]
+    )
     static let orderRe = try! NSRegularExpression(pattern: "\"?(\\w+)\"? DESC", options: .caseInsensitive)
     // swiftlint:enable force_try
 
@@ -276,7 +279,7 @@ public struct IndexDefinition: Equatable, Sendable {
 
     init (table: String, name: String, unique: Bool, columns: [String], indexSQL: String?, origin: Origin? = nil) {
         func wherePart(sql: String) -> String? {
-            IndexDefinition.whereRe.firstMatch(in: sql, options: [], range: NSRange(location: 0, length: sql.count)).map {
+            IndexDefinition.whereRe.firstMatch(in: sql, options: [], range: NSRange(location: 0, length: sql.utf16.count)).map {
                 (sql as NSString).substring(with: $0.range(at: 1))
             }
         }
