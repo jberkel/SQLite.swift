@@ -254,18 +254,34 @@ private class SQLiteEncoder: Encoder {
             }
         }
 
+        // swiftlint:disable:next cyclomatic_complexity
         func encode<T>(_ value: T, forKey key: Key) throws where T: Swift.Encodable {
             switch value {
-            case let data as Data:
-                encoder.setters.append(Expression(key.stringValue) <- data)
-            case let date as Date:
-                encoder.setters.append(Expression(key.stringValue) <- date.datatypeValue)
-            case let uuid as UUID:
-                encoder.setters.append(Expression(key.stringValue) <- uuid.datatypeValue)
+            case let value as Bool: try encode(value, forKey: key)
+            case let value as String: try encode(value, forKey: key)
+            case let value as Double: try encode(value, forKey: key)
+            case let value as Float: try encode(value, forKey: key)
+            case let value as Int: try encode(value, forKey: key)
+            case let value as Int8: try encode(value, forKey: key)
+            case let value as Int16: try encode(value, forKey: key)
+            case let value as Int32: try encode(value, forKey: key)
+            case let value as Int64: try encode(value, forKey: key)
+            case let value as UInt: try encode(value, forKey: key)
+            case let value as UInt8: try encode(value, forKey: key)
+            case let value as UInt16: try encode(value, forKey: key)
+            case let value as UInt32: try encode(value, forKey: key)
+            case let value as UInt64: try encode(value, forKey: key)
+            case let data as Data: encoder.setters.append(Expression(key.stringValue) <- data)
+            case let date as Date: encoder.setters.append(Expression(key.stringValue) <- date.datatypeValue)
+            case let uuid as UUID: encoder.setters.append(Expression(key.stringValue) <- uuid.datatypeValue)
             default:
-                let encoded = try JSONEncoder().encode(value)
-                let string = String(data: encoded, encoding: .utf8)
-                encoder.setters.append(Expression(key.stringValue) <- string)
+                if let optional = value as? AnyOptional, optional.isNil {
+                    try encodeNil(forKey: key)
+                } else {
+                    let encoded = try JSONEncoder().encode(value)
+                    let string = String(data: encoded, encoding: .utf8)
+                    encoder.setters.append(Expression(key.stringValue) <- string)
+                }
             }
         }
 
@@ -369,7 +385,7 @@ private class SQLiteDecoder: Decoder {
         }
 
         var allKeys: [Key] {
-            row.columnNames.keys.compactMap({ Key(stringValue: $0) })
+            row.columnNames.keys.compactMap({ Key(stringValue: unquoteIdentifier($0)) })
         }
 
         func contains(_ key: Key) -> Bool {
@@ -445,19 +461,31 @@ private class SQLiteDecoder: Decoder {
             try row.get(Expression(key.stringValue))
         }
 
+        // swiftlint:disable:next cyclomatic_complexity
         func decode<T>(_ type: T.Type, forKey key: Key) throws -> T where T: Swift.Decodable {
             // swiftlint:disable force_cast
             switch type {
-            case is Data.Type:
-                let data = try row.get(Expression<Data>(key.stringValue))
-                return data as! T
-            case is Date.Type:
-                let date = try row.get(Expression<Date>(key.stringValue))
-                return date as! T
-            case is UUID.Type:
-                let uuid = try row.get(Expression<UUID>(key.stringValue))
-                return uuid as! T
+            case is Bool.Type: return try decode(Bool.self, forKey: key) as! T
+            case is String.Type: return try decode(String.self, forKey: key) as! T
+            case is Double.Type: return try decode(Double.self, forKey: key) as! T
+            case is Float.Type: return try decode(Float.self, forKey: key) as! T
+            case is Int.Type: return try decode(Int.self, forKey: key) as! T
+            case is Int8.Type: return try decode(Int8.self, forKey: key) as! T
+            case is Int16.Type: return try decode(Int16.self, forKey: key) as! T
+            case is Int32.Type: return try decode(Int32.self, forKey: key) as! T
+            case is Int64.Type: return try decode(Int64.self, forKey: key) as! T
+            case is UInt.Type: return try decode(UInt.self, forKey: key) as! T
+            case is UInt8.Type: return try decode(UInt8.self, forKey: key) as! T
+            case is UInt16.Type: return try decode(UInt16.self, forKey: key) as! T
+            case is UInt32.Type: return try decode(UInt32.self, forKey: key) as! T
+            case is UInt64.Type: return try decode(UInt64.self, forKey: key) as! T
+            case is Data.Type: return try row.get(Expression<Data>(key.stringValue)) as! T
+            case is Date.Type: return try row.get(Expression<Date>(key.stringValue)) as! T
+            case is UUID.Type: return try row.get(Expression<UUID>(key.stringValue)) as! T
             default:
+                if let optionalType = type as? AnyOptionalDecodable.Type {
+                    return try optionalType.decodeOptional(from: self, forKey: key) as! T
+                }
                 // swiftlint:enable force_cast
                 guard let JSONString = try row.get(Expression<String?>(key.stringValue)) else {
                     throw DecodingError.typeMismatch(type, DecodingError.Context(codingPath: codingPath,
@@ -495,18 +523,26 @@ private class SQLiteDecoder: Decoder {
             try? row.get(Expression(key.stringValue))
         }
 
+        // swiftlint:disable:next cyclomatic_complexity
         func decodeIfPresent<T>(_ type: T.Type, forKey key: Key) throws -> T? where T: Swift.Decodable {
             switch type {
-            case is Data.Type:
-                return try? row.get(Expression<Data>(key.stringValue)) as? T
-            case is Date.Type:
-                return try? row.get(Expression<Date>(key.stringValue)) as? T
-            case is UUID.Type:
-                return try? row.get(Expression<UUID>(key.stringValue)) as? T
+            case is Bool.Type: return try decodeIfPresent(Bool.self, forKey: key) as? T
+            case is String.Type: return try decodeIfPresent(String.self, forKey: key) as? T
+            case is Double.Type: return try decodeIfPresent(Double.self, forKey: key) as? T
+            case is Float.Type: return try decodeIfPresent(Float.self, forKey: key) as? T
+            case is Int.Type: return try decodeIfPresent(Int.self, forKey: key) as? T
+            case is Int64.Type: return try decodeIfPresent(Int64.self, forKey: key) as? T
+            case is Data.Type: return try? row.get(Expression<Data>(key.stringValue)) as? T
+            case is Date.Type: return try? row.get(Expression<Date>(key.stringValue)) as? T
+            case is UUID.Type: return try? row.get(Expression<UUID>(key.stringValue)) as? T
+            case is Int8.Type, is Int16.Type, is Int32.Type, is UInt.Type,
+                 is UInt8.Type, is UInt16.Type, is UInt32.Type, is UInt64.Type:
+                guard try !decodeNil(forKey: key) else { return nil }
+                return try decode(type, forKey: key)
             default:
-                guard let JSONString = try row.get(Expression<String?>(key.stringValue)) else {
-                    return nil
-                }
+                guard try !decodeNil(forKey: key) else { return nil }
+                if type is AnyOptionalDecodable.Type { return try decode(type, forKey: key) }
+                guard let JSONString = try row.get(Expression<String?>(key.stringValue)) else { return nil }
                 guard let data = JSONString.data(using: .utf8) else {
                     throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: codingPath,
                                                                             debugDescription: "invalid utf8 data found"))
@@ -559,4 +595,43 @@ private class SQLiteDecoder: Decoder {
         throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: codingPath,
                                                                 debugDescription: "decoding a single value container is not supported"))
     }
+}
+
+private protocol AnyOptional {
+    var isNil: Bool { get }
+}
+
+extension Optional: AnyOptional {
+    var isNil: Bool {
+        switch self {
+        case .none: return true
+        case .some(let wrapped): return (wrapped as? AnyOptional)?.isNil ?? false
+        }
+    }
+}
+
+private protocol AnyOptionalDecodable {
+    static func decodeOptional<C: KeyedDecodingContainerProtocol>(from container: C, forKey key: C.Key) throws -> Any
+}
+
+extension Optional: AnyOptionalDecodable where Wrapped: Decodable {
+    static func decodeOptional<C: KeyedDecodingContainerProtocol>(from container: C, forKey key: C.Key) throws -> Any {
+        if try container.decodeNil(forKey: key) {
+            return Self.none as Any
+        }
+        return Self.some(try container.decode(Wrapped.self, forKey: key)) as Any
+    }
+}
+
+private func unquoteIdentifier(_ name: String) -> String {
+    guard name.count >= 2, name.first == "\"", name.last == "\"" else { return name }
+    var result = String()
+    var iterator = name.dropFirst().dropLast().makeIterator()
+    while let character = iterator.next() {
+        if character == "\"" {
+            guard iterator.next() == "\"" else { return name }
+        }
+        result.append(character)
+    }
+    return result
 }

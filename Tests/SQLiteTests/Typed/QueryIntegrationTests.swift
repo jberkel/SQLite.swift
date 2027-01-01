@@ -271,6 +271,406 @@ class QueryIntegrationTests: SQLiteTestCase {
         XCTAssertEqual(valuesNil.count, 2, "return two custom objects, including one that contains a nil optional")
     }
 
+    func test_insert_dictionary_string_filter_and_decode() throws {
+        let key = SQLite.Expression<String>("key")
+        let table = Table("dict_strings")
+        try db.run(table.create { builder in
+            builder.column(key)
+        })
+
+        try db.run(table.insert(["key": "Some_Key"]))
+
+        let filtered = try db.prepareRowIterator(table.filter(key == "Some_Key")).map { $0 }
+        XCTAssertEqual(filtered.count, 1)
+        XCTAssertEqual(filtered[0][key], "Some_Key")
+        let decoded: [String: String] = try filtered[0].decode()
+        XCTAssertEqual(decoded, ["key": "Some_Key"])
+    }
+
+    func test_insert_dictionary_primitive_and_foundation_types() throws {
+        func check<T: Value & Codable & Equatable>(_ value: T, columnType: T.Type = T.self) throws where T.Datatype: Equatable {
+            let col = SQLite.Expression<T>("value")
+            let table = Table("dict_\(String(describing: columnType))_\(UUID().uuidString.prefix(8))")
+            try db.run(table.create { builder in
+                builder.column(col)
+            })
+            try db.run(table.insert(["value": value]))
+            let filtered = try db.prepareRowIterator(table.filter(col == value)).map { $0 }
+            XCTAssertEqual(filtered.count, 1, "filter failed for \(T.self) value \(value)")
+            XCTAssertEqual(filtered[0][col], value, "raw value mismatch for \(T.self)")
+            let decoded: [String: T] = try filtered[0].decode()
+            XCTAssertEqual(decoded, ["value": value], "decode mismatch for \(T.self)")
+        }
+
+        try check(42 as Int)
+        try check(Int64(9_000_000_000))
+        try check(3.5 as Double)
+        try check(true as Bool)
+        try check(false as Bool)
+        try check(Data([0x01, 0x02, 0x03]))
+        try check(Date(timeIntervalSince1970: 5000))
+        try check(testUUIDValue)
+
+        let floatCol = SQLite.Expression<Double>("value")
+        let floatTable = Table("dict_float")
+        try db.run(floatTable.create { builder in
+            builder.column(floatCol)
+        })
+        try db.run(floatTable.insert(["value": Float(1.5)]))
+        let floatRows = try db.prepareRowIterator(floatTable.filter(floatCol == 1.5)).map { $0 }
+        XCTAssertEqual(floatRows.count, 1)
+        XCTAssertEqual(floatRows[0][floatCol], 1.5)
+        let decodedFloat: [String: Float] = try floatRows[0].decode()
+        XCTAssertEqual(decodedFloat, ["value": Float(1.5)])
+    }
+
+    func test_update_dictionary_string_and_filter() throws {
+        let key = SQLite.Expression<String>("key")
+        let table = Table("update_dict")
+        try db.run(table.create { builder in
+            builder.column(key)
+        })
+
+        try db.run(table.insert(["key": "Old_Key"]))
+        let updated = try db.run(table.filter(key == "Old_Key").update(["key": "New_Key"]))
+        XCTAssertEqual(updated, 1)
+        let filtered = try db.prepareRowIterator(table.filter(key == "New_Key")).map { $0 }
+        XCTAssertEqual(filtered.count, 1)
+        XCTAssertEqual(filtered[0][key], "New_Key")
+    }
+
+    func test_generic_codable_wrapper_supported_types_and_json_fallback() throws {
+        struct GenericRow<T: Codable & Equatable>: Codable, Equatable {
+            let value: T
+        }
+        struct GenericOptionalRow<T: Codable & Equatable>: Codable, Equatable {
+            let value: T?
+        }
+        struct Nested: Codable, Equatable {
+            let name: String
+            let count: Int
+        }
+        enum StringEnum: String, Codable, Equatable {
+            case alpha
+        }
+
+        func check<T: Value & Codable & Equatable>(_ value: T) throws where T.Datatype: Equatable {
+            let col = SQLite.Expression<T>("value")
+            let table = Table("gen_\(UUID().uuidString.replacingOccurrences(of: "-", with: ""))")
+            try db.run(table.create { $0.column(col) })
+            try db.run(table.insert(GenericRow(value: value)))
+            let rows = try db.prepareRowIterator(table.filter(col == value)).map { $0 }
+            XCTAssertEqual(rows.count, 1, "filter failed for \(T.self)")
+            XCTAssertEqual(try rows[0].decode(), GenericRow(value: value))
+        }
+
+        try check("Some_Key")
+        try check(42 as Int)
+        try check(Int64(9_000_000_000))
+        try check(3.25 as Double)
+        try check(true as Bool)
+        try check(false as Bool)
+
+        let floatCol = SQLite.Expression<Double>("value")
+        let floatTable = Table("gen_float")
+        try db.run(floatTable.create { $0.column(floatCol) })
+        try db.run(floatTable.insert(GenericRow(value: Float(2.5))))
+        let floatRows = try db.prepareRowIterator(floatTable.filter(floatCol == 2.5)).map { $0 }
+        XCTAssertEqual(floatRows.count, 1)
+        XCTAssertEqual(try floatRows[0].decode(), GenericRow(value: Float(2.5)))
+
+        let optStrCol = SQLite.Expression<String?>("value")
+        let optStrTable = Table("gen_opt_str")
+        try db.run(optStrTable.create { $0.column(optStrCol) })
+        try db.run(optStrTable.insert(GenericRow<String?>(value: "hello")))
+        try db.run(optStrTable.insert(GenericRow<String?>(value: nil)))
+        let optRows: [GenericRow<String?>] = try db.prepareRowIterator(optStrTable).map { try $0.decode() }
+        XCTAssertEqual(optRows, [GenericRow<String?>(value: "hello"), GenericRow<String?>(value: nil)])
+        let rawOptValues = try db.prepareRowIterator(optStrTable).map { $0[optStrCol] }
+        XCTAssertEqual(rawOptValues, ["hello", nil])
+
+        let dictOptTable = Table("dict_opt_str")
+        let colA = SQLite.Expression<String?>("a")
+        let colB = SQLite.Expression<String?>("b")
+        try db.run(dictOptTable.create {
+            $0.column(colA)
+            $0.column(colB)
+        })
+        try db.run(dictOptTable.insert(["a": "hello", "b": nil] as [String: String?]))
+        let dictOptRow = try XCTUnwrap(try db.pluck(dictOptTable))
+        XCTAssertEqual(dictOptRow[colA], "hello")
+        XCTAssertNil(dictOptRow[colB])
+
+        let optPropTable = Table("gen_opt_prop")
+        try db.run(optPropTable.create { $0.column(optStrCol) })
+        try db.run(optPropTable.insertMany([
+            GenericOptionalRow<String>(value: "present"),
+            GenericOptionalRow<String>(value: nil)
+        ]))
+        let optPropRows: [GenericOptionalRow<String>] = try db.prepareRowIterator(optPropTable).map { try $0.decode() }
+        XCTAssertEqual(optPropRows, [GenericOptionalRow<String>(value: "present"), GenericOptionalRow<String>(value: nil)])
+
+        let textCol = SQLite.Expression<String>("value")
+        let nestedTable = Table("gen_nested")
+        try db.run(nestedTable.create { $0.column(textCol) })
+        let nested = Nested(name: "item", count: 3)
+        try db.run(nestedTable.insert(GenericRow(value: nested)))
+        let nestedRow = try XCTUnwrap(try db.pluck(nestedTable))
+        XCTAssertEqual(try nestedRow.decode(), GenericRow(value: nested))
+
+        let arrayTable = Table("gen_array")
+        try db.run(arrayTable.create { $0.column(textCol) })
+        try db.run(arrayTable.insert(GenericRow(value: [1, 2, 3])))
+        let arrayRow = try XCTUnwrap(try db.pluck(arrayTable))
+        XCTAssertEqual(try arrayRow.decode(), GenericRow(value: [1, 2, 3]))
+
+        let enumTable = Table("gen_enum")
+        try db.run(enumTable.create { $0.column(textCol) })
+        try db.run(enumTable.insert(GenericRow(value: StringEnum.alpha)))
+        let enumRow = try XCTUnwrap(try db.pluck(enumTable))
+        XCTAssertEqual(enumRow[textCol], "\"alpha\"")
+        XCTAssertEqual(try enumRow.decode(), GenericRow(value: StringEnum.alpha))
+
+        let quotedCol = SQLite.Expression<String>("a\"b")
+        let quotedTable = Table("dict_quoted_col")
+        try db.run(quotedTable.create { $0.column(quotedCol) })
+        try db.run(quotedTable.insert(["a\"b": "value"]))
+        let quotedRow = try XCTUnwrap(try db.pluck(quotedTable.filter(quotedCol == "value")))
+        XCTAssertEqual(try quotedRow.decode() as [String: String], ["a\"b": "value"])
+    }
+
+    func test_generic_codable_wrapper_unsupported_integer_types_match_direct_errors() throws {
+        struct GenericRow<T: Codable>: Codable {
+            let value: T
+        }
+        struct DirectInt8: Codable { let value: Int8 }
+        struct DirectInt16: Codable { let value: Int16 }
+        struct DirectInt32: Codable { let value: Int32 }
+        struct DirectUInt: Codable { let value: UInt }
+        struct DirectUInt8: Codable { let value: UInt8 }
+        struct DirectUInt16: Codable { let value: UInt16 }
+        struct DirectUInt32: Codable { let value: UInt32 }
+        struct DirectUInt64: Codable { let value: UInt64 }
+
+        let col = SQLite.Expression<Int64>("value")
+        let table = Table("unsupported_ints")
+        try db.run(table.create { $0.column(col) })
+        try db.run(table.insert(col <- 1))
+        let row = try XCTUnwrap(try db.pluck(table))
+
+        func assertEncodingError<D: Encodable, G: Encodable>(_ direct: D, _ generic: G, typeName: String) {
+            var directDesc: String?
+            var genericDesc: String?
+            XCTAssertThrowsError(try table.insert(direct), "expected EncodingError for direct \(typeName)") { error in
+                if case let EncodingError.invalidValue(_, ctx) = error { directDesc = ctx.debugDescription }
+            }
+            XCTAssertThrowsError(try table.insert(generic), "expected EncodingError for generic \(typeName)") { error in
+                if case let EncodingError.invalidValue(_, ctx) = error { genericDesc = ctx.debugDescription }
+            }
+            XCTAssertNotNil(directDesc, "expected EncodingError for direct \(typeName)")
+            XCTAssertEqual(genericDesc, directDesc, "encoding error mismatch for \(typeName)")
+        }
+
+        func assertDecodingError<D: Decodable, G: Decodable>(_ direct: D.Type, _ generic: G.Type, typeName: String) {
+            var directDesc: String?
+            var genericDesc: String?
+            XCTAssertThrowsError(try row.decode() as D, "expected DecodingError for direct \(typeName)") { error in
+                if case let DecodingError.typeMismatch(_, ctx) = error { directDesc = ctx.debugDescription }
+            }
+            XCTAssertThrowsError(try row.decode() as G, "expected DecodingError for generic \(typeName)") { error in
+                if case let DecodingError.typeMismatch(_, ctx) = error { genericDesc = ctx.debugDescription }
+            }
+            XCTAssertNotNil(directDesc, "expected DecodingError for direct \(typeName)")
+            XCTAssertEqual(genericDesc, directDesc, "decoding error mismatch for \(typeName)")
+        }
+
+        assertEncodingError(DirectInt8(value: 1), GenericRow<Int8>(value: 1), typeName: "Int8")
+        assertEncodingError(DirectInt16(value: 1), GenericRow<Int16>(value: 1), typeName: "Int16")
+        assertEncodingError(DirectInt32(value: 1), GenericRow<Int32>(value: 1), typeName: "Int32")
+        assertEncodingError(DirectUInt(value: 1), GenericRow<UInt>(value: 1), typeName: "UInt")
+        assertEncodingError(DirectUInt8(value: 1), GenericRow<UInt8>(value: 1), typeName: "UInt8")
+        assertEncodingError(DirectUInt16(value: 1), GenericRow<UInt16>(value: 1), typeName: "UInt16")
+        assertEncodingError(DirectUInt32(value: 1), GenericRow<UInt32>(value: 1), typeName: "UInt32")
+        assertEncodingError(DirectUInt64(value: 1), GenericRow<UInt64>(value: 1), typeName: "UInt64")
+
+        assertDecodingError(DirectInt8.self, GenericRow<Int8>.self, typeName: "Int8")
+        assertDecodingError(DirectInt16.self, GenericRow<Int16>.self, typeName: "Int16")
+        assertDecodingError(DirectInt32.self, GenericRow<Int32>.self, typeName: "Int32")
+        assertDecodingError(DirectUInt.self, GenericRow<UInt>.self, typeName: "UInt")
+        assertDecodingError(DirectUInt8.self, GenericRow<UInt8>.self, typeName: "UInt8")
+        assertDecodingError(DirectUInt16.self, GenericRow<UInt16>.self, typeName: "UInt16")
+        assertDecodingError(DirectUInt32.self, GenericRow<UInt32>.self, typeName: "UInt32")
+        assertDecodingError(DirectUInt64.self, GenericRow<UInt64>.self, typeName: "UInt64")
+    }
+
+    func test_codable_join_optional_and_generic_optional_columns() throws {
+        struct Nested: Codable, Equatable {
+            let name: String
+            let count: Int
+        }
+        struct JoinedOptional: Codable, Equatable {
+            let created_at: Date?
+            let payload: Data?
+            let token: UUID?
+            let meta: Nested?
+            let title: String?
+        }
+        struct GenericOptionalRow<T: Codable & Equatable>: Codable, Equatable {
+            let title: T?
+        }
+
+        let uid = SQLite.Expression<Int64>("uid")
+        let pid = SQLite.Expression<Int64>("pid")
+        let createdAt = SQLite.Expression<Date?>("created_at")
+        let payload = SQLite.Expression<Data?>("payload")
+        let token = SQLite.Expression<UUID?>("token")
+        let meta = SQLite.Expression<String?>("meta")
+        let title = SQLite.Expression<String?>("title")
+
+        let usersTable = Table("join_users")
+        let postsTable = Table("join_posts")
+        try db.run(usersTable.create {
+            $0.column(uid)
+            $0.column(createdAt)
+            $0.column(payload)
+            $0.column(token)
+            $0.column(meta)
+        })
+        try db.run(postsTable.create {
+            $0.column(pid)
+            $0.column(title)
+        })
+
+        let expectedDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let expectedData = Data([0x0A, 0x0B, 0x0C])
+        let expectedNested = Nested(name: "hello", count: 7)
+        let encodedMeta = String(data: try JSONEncoder().encode(expectedNested), encoding: .utf8)
+
+        try db.run(usersTable.insert(uid <- 1, createdAt <- expectedDate, payload <- expectedData,
+                                     token <- testUUIDValue, meta <- encodedMeta))
+        try db.run(postsTable.insert(pid <- 1, title <- "Post 1"))
+
+        try db.run(usersTable.insert(uid <- 2, createdAt <- nil, payload <- nil, token <- nil, meta <- nil))
+        try db.run(postsTable.insert(pid <- 2, title <- nil))
+
+        let joined = usersTable.join(postsTable, on: usersTable[uid] == postsTable[pid]).order(usersTable[uid])
+        let rows = try db.prepareRowIterator(joined).map { $0 }
+        XCTAssertEqual(rows.count, 2)
+
+        XCTAssertEqual(
+            try rows[0].decode() as JoinedOptional,
+            JoinedOptional(created_at: expectedDate, payload: expectedData, token: testUUIDValue,
+                           meta: expectedNested, title: "Post 1")
+        )
+        XCTAssertEqual(try rows[0].decode() as GenericOptionalRow<String>, GenericOptionalRow(title: "Post 1"))
+
+        XCTAssertEqual(
+            try rows[1].decode() as JoinedOptional,
+            JoinedOptional(created_at: nil, payload: nil, token: nil, meta: nil, title: nil)
+        )
+        XCTAssertEqual(try rows[1].decode() as GenericOptionalRow<String>, GenericOptionalRow(title: nil))
+    }
+
+    func test_generic_codable_foundation_double_optional_and_json_fallbacks() throws {
+        struct GenericRow<T: Codable & Equatable>: Codable, Equatable {
+            let value: T
+        }
+        enum IntEnum: Int, Codable, Equatable {
+            case one = 1
+            case two = 2
+        }
+
+        func checkFoundation<T: Value & Codable & Equatable>(_ value: T, name: String) throws where T.Datatype: Equatable {
+            let reqCol = SQLite.Expression<T>("value")
+            let reqTable = Table("gen_req_\(name)")
+            try db.run(reqTable.create { $0.column(reqCol) })
+            try db.run(reqTable.insert(GenericRow(value: value)))
+            let reqRow = try XCTUnwrap(try db.pluck(reqTable.filter(reqCol == value)))
+            XCTAssertEqual(try reqRow.decode(), GenericRow(value: value))
+
+            let optCol = SQLite.Expression<T?>("value")
+            let optTable = Table("gen_opt_\(name)")
+            try db.run(optTable.create { $0.column(optCol) })
+            try db.run(optTable.insert(GenericRow<T?>(value: value)))
+            try db.run(optTable.insert(GenericRow<T?>(value: nil)))
+            let optRows: [GenericRow<T?>] = try db.prepareRowIterator(optTable).map { try $0.decode() }
+            XCTAssertEqual(optRows, [GenericRow<T?>(value: value), GenericRow<T?>(value: nil)])
+        }
+
+        try checkFoundation(Data([0x01, 0x02, 0x03]), name: "data")
+        try checkFoundation(Date(timeIntervalSince1970: 12_345), name: "date")
+        try checkFoundation(testUUIDValue, name: "uuid")
+
+        let textCol = SQLite.Expression<String>("value")
+        let intEnumTable = Table("gen_int_enum")
+        try db.run(intEnumTable.create { $0.column(textCol) })
+        try db.run(intEnumTable.insert(GenericRow(value: IntEnum.two)))
+        let intEnumRow = try XCTUnwrap(try db.pluck(intEnumTable))
+        XCTAssertEqual(intEnumRow[textCol], "2")
+        XCTAssertEqual(try intEnumRow.decode(), GenericRow(value: IntEnum.two))
+
+        let url = try XCTUnwrap(URL(string: "https://example.com/path"))
+        let urlTable = Table("gen_url")
+        try db.run(urlTable.create { $0.column(textCol) })
+        try db.run(urlTable.insert(GenericRow(value: url)))
+        let urlRow = try XCTUnwrap(try db.pluck(urlTable))
+        XCTAssertEqual(try urlRow.decode(), GenericRow(value: url))
+
+        let optTextCol = SQLite.Expression<String?>("value")
+        let doubleOptTable = Table("gen_double_opt")
+        try db.run(doubleOptTable.create { $0.column(optTextCol) })
+        try db.run(doubleOptTable.insert(GenericRow<String??>(value: .some(nil))))
+        let doubleOptRow = try XCTUnwrap(try db.pluck(doubleOptTable))
+        XCTAssertNil(doubleOptRow[optTextCol])
+        let decodedDoubleOpt: GenericRow<String??> = try doubleOptRow.decode()
+        XCTAssertEqual(decodedDoubleOpt, GenericRow<String??>(value: nil))
+    }
+
+    func test_decode_if_present_missing_null_and_wrong_type_columns() throws {
+        struct Nested: Codable, Equatable {
+            let name: String
+        }
+        struct DirectStrOpt: Codable, Equatable { let a: String? }
+        struct GenericOpt<T: Codable & Equatable>: Codable, Equatable { let a: T? }
+        struct DirectDataOpt: Codable, Equatable { let a: Data? }
+        struct DirectDateOpt: Codable, Equatable { let a: Date? }
+        struct DirectUUIDOpt: Codable, Equatable { let a: UUID? }
+        struct DirectNestedOpt: Codable, Equatable { let a: Nested? }
+
+        let colA = SQLite.Expression<Int64?>("a")
+        let colOther = SQLite.Expression<Int64>("other")
+        let wrongTable = Table("dip_wrong")
+        let missingTable = Table("dip_missing")
+        try db.run(wrongTable.create { $0.column(colA) })
+        try db.run(missingTable.create { $0.column(colOther) })
+
+        try db.run(wrongTable.insert(colA <- 1))
+        try db.run(wrongTable.insert(colA <- nil))
+        try db.run(missingTable.insert(colOther <- 1))
+
+        let rows = try db.prepareRowIterator(wrongTable).map { $0 }
+        let wrongTypeRow = rows[0]
+        let nullRow = rows[1]
+        let missingRow = try XCTUnwrap(try db.pluck(missingTable))
+
+        for row in [wrongTypeRow, nullRow, missingRow] {
+            XCTAssertNil((try row.decode() as DirectStrOpt).a)
+            XCTAssertNil((try row.decode() as GenericOpt<String>).a)
+            XCTAssertNil((try row.decode() as DirectDataOpt).a)
+            XCTAssertNil((try row.decode() as DirectDateOpt).a)
+            XCTAssertNil((try row.decode() as DirectUUIDOpt).a)
+            XCTAssertNil((try row.decode() as DirectNestedOpt).a)
+        }
+
+        XCTAssertNil((try nullRow.decode() as GenericOpt<UInt64>).a)
+        XCTAssertNil((try missingRow.decode() as GenericOpt<UInt64>).a)
+        XCTAssertThrowsError(try wrongTypeRow.decode() as GenericOpt<UInt64>) { error in
+            guard case DecodingError.typeMismatch = error else {
+                return XCTFail("expected DecodingError.typeMismatch, got \(error)")
+            }
+        }
+    }
+
     func test_upsert() throws {
         try XCTSkipUnless(db.satisfiesMinimumVersion(minor: 24))
         let fetchAge = { () throws -> Int? in

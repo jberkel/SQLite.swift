@@ -1210,7 +1210,13 @@ public struct Row: Sendable {
     }
 
     func hasValue(for column: String) -> Bool {
-        guard let idx = columnNames[column.quote()] else {
+        let template = column.quote()
+        if let idx = columnNames[template] {
+            return values[idx] != nil
+        }
+        let suffix = ".\(template)"
+        let matches = columnNames.filter { $0.key.hasSuffix(suffix) }
+        guard matches.count == 1, let idx = matches.first?.value else {
             return false
         }
         return values[idx] != nil
