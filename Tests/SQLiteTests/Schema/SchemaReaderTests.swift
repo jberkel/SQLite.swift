@@ -227,6 +227,13 @@ class SchemaReaderTests: SQLiteTestCase {
         }
     }
 
+    func test_indexDefinitions_order_after_emoji() throws {
+        try db.run("CREATE INDEX \"index_👍👍👍👍\" ON users (age DESC)")
+
+        let index = try schemaReader.indexDefinitions(table: "users").first { !$0.isInternal }
+        XCTAssertEqual(index?.orders, ["age": .DESC])
+    }
+
     func test_foreignKeys_info_empty() throws {
         try db.run("CREATE TABLE t (\"id\" INTEGER PRIMARY KEY)")
 

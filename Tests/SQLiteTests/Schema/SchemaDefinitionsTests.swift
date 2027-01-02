@@ -351,6 +351,13 @@ class PrimaryKeyTests: XCTestCase {
         )
     }
 
+    func test_fromSQL_autoincrement_after_emoji() {
+        XCTAssertEqual(
+            ColumnDefinition.PrimaryKey(sql: "CREATE TABLE \"👍👍\" (id INTEGER PRIMARY KEY AUTOINCREMENT)"),
+            .init(autoIncrement: true)
+        )
+    }
+
     func test_fromSQL_on_conflict() {
         XCTAssertEqual(
             ColumnDefinition.PrimaryKey(sql: "PRIMARY KEY ON CONFLICT ROLLBACK"),
@@ -402,6 +409,11 @@ class LiteralValueTests: XCTestCase {
 
     func test_unquotes_single_quote_string_literals() {
         XCTAssertEqual(LiteralValue("'fo''o'"), .stringLiteral("fo'o"))
+    }
+
+    func test_recognizes_string_literals_with_emoji() {
+        XCTAssertEqual(LiteralValue("'👍'"), .stringLiteral("👍"))
+        XCTAssertEqual(LiteralValue("\"👍\""), .stringLiteral("👍"))
     }
 
     func test_recognizes_numeric_literals() {

@@ -104,7 +104,7 @@ public struct ColumnDefinition: Equatable, Sendable {
         init?(sql: String) {
             guard let match = PrimaryKey.pattern.firstMatch(
                 in: sql,
-                range: NSRange(location: 0, length: sql.count)) else {
+                range: NSRange(sql.startIndex..<sql.endIndex, in: sql)) else {
                 return nil
             }
             let conflict = match.range(at: 1)
@@ -238,11 +238,11 @@ public enum LiteralValue: Equatable, CustomStringConvertible, Sendable {
         }
     }
     private static func parse(_ string: String) -> LiteralValue {
-        if let match = LiteralValue.singleQuote.firstMatch(in: string, range: NSRange(location: 0, length: string.count)) {
+        if let match = LiteralValue.singleQuote.firstMatch(in: string, range: NSRange(string.startIndex..<string.endIndex, in: string)) {
             return .stringLiteral((string as NSString).substring(with: match.range(at: 1)).replacingOccurrences(of: "''", with: "'"))
-        } else if let match = LiteralValue.doubleQuote.firstMatch(in: string, range: NSRange(location: 0, length: string.count)) {
+        } else if let match = LiteralValue.doubleQuote.firstMatch(in: string, range: NSRange(string.startIndex..<string.endIndex, in: string)) {
             return .stringLiteral((string as NSString).substring(with: match.range(at: 1)).replacingOccurrences(of: "\"\"", with: "\""))
-        } else if let match = LiteralValue.blob.firstMatch(in: string, range: NSRange(location: 0, length: string.count)) {
+        } else if let match = LiteralValue.blob.firstMatch(in: string, range: NSRange(string.startIndex..<string.endIndex, in: string)) {
             return .blobLiteral((string as NSString).substring(with: match.range(at: 1)))
         } else {
             return .numericLiteral(string)
@@ -279,14 +279,14 @@ public struct IndexDefinition: Equatable, Sendable {
 
     init (table: String, name: String, unique: Bool, columns: [String], indexSQL: String?, origin: Origin? = nil) {
         func wherePart(sql: String) -> String? {
-            IndexDefinition.whereRe.firstMatch(in: sql, options: [], range: NSRange(location: 0, length: sql.utf16.count)).map {
+            IndexDefinition.whereRe.firstMatch(in: sql, options: [], range: NSRange(sql.startIndex..<sql.endIndex, in: sql)).map {
                 (sql as NSString).substring(with: $0.range(at: 1))
             }
         }
 
         func orders(sql: String) -> [String: IndexDefinition.Order] {
             IndexDefinition.orderRe
-                .matches(in: sql, range: NSRange(location: 0, length: sql.count))
+                .matches(in: sql, range: NSRange(sql.startIndex..<sql.endIndex, in: sql))
                 .reduce([String: IndexDefinition.Order]()) { (memo, result) in
                         var memo2 = memo
                         let column = (sql as NSString).substring(with: result.range(at: 1))
