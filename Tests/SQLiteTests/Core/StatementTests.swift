@@ -69,4 +69,19 @@ class StatementTests: SQLiteTestCase {
         // truncate succeeds
         try db.run("DROP TABLE users")
     }
+
+    func test_cursor_keep_statement_alive() throws {
+        try db.run("CREATE TABLE t(s TEXT)")
+        try db.run("INSERT INTO t VALUES ('hello from a finalized statement')")
+
+        func firstRow(_ db: Connection) throws -> Cursor {
+            let stmt = try db.prepare("SELECT s FROM t")
+            _ = try stmt.step()
+            return stmt.row
+        }
+
+        let cursor = try firstRow(db)
+        let s: String = cursor[0]
+        XCTAssertEqual(s, "hello from a finalized statement")
+    }
 }

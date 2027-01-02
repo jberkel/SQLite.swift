@@ -53,7 +53,7 @@ public final class Statement {
     }
 
     /// A cursor pointing to the current row.
-    public lazy var row: Cursor = Cursor(self)
+    public var row: Cursor { Cursor(self) }
 
     /// Binds a list of parameters to a statement.
     ///
@@ -257,14 +257,14 @@ extension Statement: CustomStringConvertible {
 }
 
 public struct Cursor {
+    fileprivate let statement: Statement
 
-    fileprivate let handle: OpaquePointer
+    fileprivate var handle: OpaquePointer { statement.handle! }
 
-    fileprivate let columnCount: Int
+    fileprivate var columnCount: Int { statement.columnCount }
 
     fileprivate init(_ statement: Statement) {
-        handle = statement.handle!
-        columnCount = statement.columnCount
+        self.statement = statement
     }
 
     public subscript(idx: Int) -> Double {
