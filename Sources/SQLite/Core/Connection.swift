@@ -790,7 +790,7 @@ extension Context {
     func set(result: Binding?) {
         switch result {
         case let blob as Blob:
-            sqlite3_result_blob(self, blob.bytes, Int32(blob.bytes.count), nil)
+            sqlite3_result_blob(self, blob.bytes, Int32(blob.bytes.count), SQLITE_TRANSIENT)
         case let double as Double:
             sqlite3_result_double(self, double)
         case let int as Int64:
