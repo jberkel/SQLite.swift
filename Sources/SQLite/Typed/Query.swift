@@ -740,9 +740,7 @@ extension QueryType {
     }
 
     public func upsert(_ insertValues: [Setter], onConflictOf conflicting: Expressible) -> Insert {
-        let setValues = insertValues.filter { $0.column.asSQL() != conflicting.asSQL() }
-            .map { Setter(excluded: $0.column) }
-        return upsert(insertValues, onConflictOf: conflicting, set: setValues)
+        upsert(insertValues, onConflictOf: [conflicting])
     }
 
     public func upsert(_ insertValues: Setter..., onConflictOf conflicting: Expressible, set setValues: [Setter]) -> Insert {
@@ -750,6 +748,26 @@ extension QueryType {
     }
 
     public func upsert(_ insertValues: [Setter], onConflictOf conflicting: Expressible, set setValues: [Setter]) -> Insert {
+        upsert(insertValues, onConflictOf: [conflicting], set: setValues)
+    }
+
+    public func upsert(_ insertValues: Setter..., onConflictOf conflicting: [Expressible]) -> Insert {
+        upsert(insertValues, onConflictOf: conflicting)
+    }
+
+    /// Updates the inserted columns outside the unique key, doing nothing if only the key was supplied.
+    public func upsert(_ insertValues: [Setter], onConflictOf conflicting: [Expressible]) -> Insert {
+        let key = Set(conflicting.map { $0.asSQL() })
+        let setValues = insertValues.filter { !key.contains($0.column.asSQL()) }
+            .map { Setter(excluded: $0.column) }
+        return upsert(insertValues, onConflictOf: conflicting, set: setValues)
+    }
+
+    public func upsert(_ insertValues: Setter..., onConflictOf conflicting: [Expressible], set setValues: [Setter]) -> Insert {
+        upsert(insertValues, onConflictOf: conflicting, set: setValues)
+    }
+
+    public func upsert(_ insertValues: [Setter], onConflictOf conflicting: [Expressible], set setValues: [Setter]) -> Insert {
         let insert = insertValues.reduce((columns: [Expressible](), values: [Expressible]())) { insert, setter in
             (insert.columns + [setter.column], insert.values + [setter.value])
         }
@@ -764,8 +782,8 @@ extension QueryType {
             whereClause,
             Expression<Void>(literal: "ON CONFLICT"),
             "".wrap(conflicting) as Expression<Void>,
-            Expression<Void>(literal: "DO UPDATE SET"),
-            ", ".join(setValues.map { $0.expression })
+            Expression<Void>(literal: setValues.isEmpty ? "DO NOTHING" : "DO UPDATE SET"),
+            setValues.isEmpty ? nil : ", ".join(setValues.map { $0.expression })
         ]
 
         return Insert(" ".join(clauses.compactMap { $0 }).expression)

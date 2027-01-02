@@ -1232,6 +1232,23 @@ try db.run(users.upsert(email <- "alice@mac.com", name <- "Alice", onConflictOf:
 // INSERT INTO "users" ("email", "name") VALUES ('alice@mac.com', 'Alice') ON CONFLICT (\"email\") DO UPDATE SET \"name\" = \"excluded\".\"name\"
 ```
 
+For a composite unique constraint, pass its columns together. For example, if
+each setting is unique by node and name, changing one node's setting leaves
+the same setting on other nodes untouched.
+
+```swift
+let settings = Table("settings")
+let nodeId = Expression<Int64>("node_id")
+let name = Expression<String>("name")
+let value = Expression<String>("value")
+
+try db.run(settings.upsert(nodeId <- 1, name <- "theme", value <- "dark",
+                           onConflictOf: [nodeId, name]))
+```
+
+By default, only inserted columns outside the conflict target are updated.
+If there are none, a conflict does nothing. Pass `set:` to specify the updates.
+
 The `upsert` function, when run successfully, returns an `Int64` representing
 the inserted row’s [`ROWID`][ROWID].
 

@@ -180,6 +180,30 @@ class QueryIntegrationTests: SQLiteTestCase {
         XCTAssertEqual(42, try fetchAge())
     }
 
+    func test_upsert_compositeUniqueConstraint() throws {
+        try XCTSkipUnless(db.satisfiesMinimumVersion(minor: 24))
+        struct Member: Encodable {
+            let id: Int64
+            let email: String
+            let age: Int
+        }
+        let members = Table("members")
+        try db.run(members.create { builder in
+            builder.column(id)
+            builder.column(email)
+            builder.column(age, defaultValue: 0)
+            builder.unique(id, email)
+        })
+
+        let key: [Expressible] = [id, email]
+        try db.run(members.upsert(id <- 1, email <- "alice", age <- 20, onConflictOf: key))
+        try db.run(members.upsert(id <- 1, email <- "bob", age <- 30, onConflictOf: key))
+        try db.run(members.upsert(Member(id: 1, email: "alice", age: 21), onConflictOf: key))
+        try db.run(members.upsert([id <- 1, email <- "bob", age <- 0], onConflictOf: key, set: [age <- age + 1]))
+        try db.run(members.upsert([id <- 1, email <- "alice"], onConflictOf: key))
+        XCTAssertEqual(try db.prepareRowIterator(members.order(email)).map { $0[age] }, [21, 31])
+    }
+
     func test_update() throws {
         let changes = try db.run(users.update(email <- "alice@example.com"))
         XCTAssertEqual(0, changes)
