@@ -717,4 +717,39 @@ class QueryTests: XCTestCase {
         let table = Table("table", database: "attached")
         assertSQL("SELECT * FROM \"attached\".\"table\"", table)
     }
+
+    func test_row_hasValue_forExactColumnMatch() {
+        let row = Row(["\"email\"": 0, "\"age\"": 1], ["alice@example.com", nil])
+
+        XCTAssertTrue(row.hasValue(for: "email"))
+        XCTAssertFalse(row.hasValue(for: "age"))
+        XCTAssertFalse(row.hasValue(for: "missing"))
+    }
+
+    func test_row_hasValue_forQualifiedColumnMatch() {
+        let row = Row(["\"users\".\"email\"": 0, "\"users\".\"age\"": 1], ["alice@example.com", nil])
+
+        XCTAssertTrue(row.hasValue(for: "email"))
+        XCTAssertFalse(row.hasValue(for: "age"))
+    }
+
+    func test_row_hasValue_forAmbiguousQualifiedColumns() {
+        let row = Row(["\"users\".\"id\"": 0, "\"posts\".\"id\"": 1], [1, 2])
+
+        XCTAssertFalse(row.hasValue(for: "id"))
+    }
+
+    func test_row_hasValue_requiresDotBoundaryForSuffixMatch() {
+        let row = Row(["\"users\".\"user_id\"": 0], [1])
+
+        XCTAssertFalse(row.hasValue(for: "id"))
+    }
+
+    func test_row_hasValue_prefersExactMatchOverQualifiedSuffix() {
+        let nonNilExact = Row(["\"id\"": 0, "\"users\".\"id\"": 1], [1, nil])
+        let nilExact = Row(["\"id\"": 0, "\"users\".\"id\"": 1], [nil, 2])
+
+        XCTAssertTrue(nonNilExact.hasValue(for: "id"))
+        XCTAssertFalse(nilExact.hasValue(for: "id"))
+    }
 }
