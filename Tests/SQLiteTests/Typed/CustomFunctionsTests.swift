@@ -181,4 +181,13 @@ class CustomFunctionTruncation: SQLiteTestCase {
     }
 }
 
+class CustomFunctionBlobResultTests: SQLiteTestCase {
+    // https://github.com/jberkel/SQLite.swift/issues/1220
+    func testBlobResult() throws {
+        _ = try db.createFunction("customData") { (value: String) in Data(value.utf8) }
+        let result = try db.prepare("SELECT customData(?)").scalar("hello world") as? Blob
+        XCTAssertEqual(Blob(bytes: Array("hello world".utf8)), result)
+    }
+}
+
 #endif
