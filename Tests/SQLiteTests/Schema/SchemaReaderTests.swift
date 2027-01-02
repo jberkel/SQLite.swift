@@ -207,6 +207,33 @@ class SchemaReaderTests: SQLiteTestCase {
         ))
     }
 
+    func test_indexDefinitions_multiline_where() throws {
+        for newline in ["\n", "\r\n"] {
+            try db.run("CREATE UNIQUE INDEX index_users ON users (age)\(newline)WHERE age IS NOT NULL\(newline)AND admin = 1")
+
+            let index = try schemaReader.indexDefinitions(table: "users").first { !$0.isInternal }
+            XCTAssertEqual(index?.where, "age IS NOT NULL\(newline)AND admin = 1")
+            try db.run("DROP INDEX index_users")
+        }
+    }
+
+    func test_indexDefinitions_where_after_comment() throws {
+        for comment in ["-- only where set\n", "/* only where set */"] {
+            try db.run("CREATE INDEX index_users ON users (age) \(comment) WHERE age > 18")
+
+            let index = try schemaReader.indexDefinitions(table: "users").first { !$0.isInternal }
+            XCTAssertEqual(index?.where, "age > 18")
+            try db.run("DROP INDEX index_users")
+        }
+    }
+
+    func test_indexDefinitions_order_after_emoji() throws {
+        try db.run("CREATE INDEX \"index_👍👍👍👍\" ON users (age DESC)")
+
+        let index = try schemaReader.indexDefinitions(table: "users").first { !$0.isInternal }
+        XCTAssertEqual(index?.orders, ["age": .DESC])
+    }
+
     func test_foreignKeys_info_empty() throws {
         try db.run("CREATE TABLE t (\"id\" INTEGER PRIMARY KEY)")
 
