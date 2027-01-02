@@ -272,15 +272,15 @@ private class SQLiteEncoder: Encoder {
             case let value as UInt32: try encode(value, forKey: key)
             case let value as UInt64: try encode(value, forKey: key)
             case let data as Data: encoder.setters.append(Expression(key.stringValue) <- data)
-            case let date as Date: encoder.setters.append(Expression(key.stringValue) <- date.datatypeValue)
-            case let uuid as UUID: encoder.setters.append(Expression(key.stringValue) <- uuid.datatypeValue)
+            case let value as Date: try encode(value.datatypeValue, forKey: key)
+            case let value as UUID: try encode(value.datatypeValue, forKey: key)
             default:
                 if let optional = value as? AnyOptional, optional.isNil {
                     try encodeNil(forKey: key)
                 } else {
                     let encoded = try JSONEncoder().encode(value)
                     let string = String(data: encoded, encoding: .utf8)
-                    encoder.setters.append(Expression(key.stringValue) <- string)
+                    try encode(string, forKey: key)
                 }
             }
         }
